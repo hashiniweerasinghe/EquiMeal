@@ -25,13 +25,15 @@ Every feature from Phase 02 onward follows this 6-step engineering checklist:
   - `backend/` Spring Boot 4.1.3 skeleton (`com.equimeal`, Java 21, Maven Wrapper `mvnw.cmd`, Web MVC, Security, JPA, Validation, Flyway + PostgreSQL, Actuator, Springdoc OpenAPI, `dev`/`prod` profiles, global exception handler, restricted CORS, and `/api/v1/health`), with `.\mvnw.cmd clean test` passing 7/7 tests.
   - `frontend/` Next.js 16.5.1 (Webpack mode) + TypeScript strict + Tailwind CSS v4 (`@tailwindcss/postcss`) + shadcn/ui foundation + Lucide React + TanStack Query + React Hook Form + Zod + Recharts + `next-intl` + Prettier + ESLint + official CSS design tokens + temporary live connectivity verification page.
 
-### Phase 03 — Database Design & Configuration *(Recommended Next Task)*
-- **Deliverables:**
-  - PostgreSQL local/Docker database running.
-  - Initial Flyway baseline migration (`V1__init_core_schema.sql`) creating core `users`, `refresh_tokens`, and `user_profiles` (or agreed initial schema) with indexes and constraints.
-  - Backend JPA connection & Flyway startup verification test.
+### Phase 03 — Database Design & Configuration *(Completed & Verified)*
+- **Delivered:**
+  - **Phase 03.1:** Comprehensive schema, relationship, security, Flyway, JPA, and testing plan (corrected table counts: 10 Phase 03.2 tables + 16 future tables = 26 platform tables).
+  - **Phase 03.2:** Added Testcontainers (`spring-boot-testcontainers`, `testcontainers-junit-jupiter`, `testcontainers-postgresql` in test scope) to `backend/pom.xml`.
+  - Preserved `V1__init_baseline.sql` unchanged (`checksum: -1172130750`); implemented `V2__create_reference_tables_and_seed.sql` (3 reference tables + 25 SL districts, 8 food categories, 9 allergens) and `V3__create_users_auth_and_profiles.sql` (7 auth/user/profile/audit tables).
+  - Implemented JPA enums, entities, and repositories across `com.equimeal.common.enums`, `reference`, `user`, `auth`, and `audit` matching `BaseEntity` and `hibernate.ddl-auto: validate`.
+  - Verified isolated Testcontainers integration tests, dev DB Flyway migration (`V1`–`V3`), and live health endpoints (`14/14` backend tests passing).
 
-### Phase 04 — Global UI Design System
+### Phase 04 — Global UI Design System *(Recommended Next Task)*
 - **Deliverables:**
   - Exact CSS variables in `globals.css`, Tailwind theme mapping, Google Fonts (`Plus Jakarta Sans`, `Inter`, `Noto Sans Sinhala`, `Noto Sans Tamil`).
   - Shared primitives: Button, Card, Badge, Input, DataTable wrapper, Skeletons, EmptyState, ErrorState, ConfirmDialog, Toast provider.

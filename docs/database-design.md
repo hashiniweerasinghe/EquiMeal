@@ -1,64 +1,88 @@
-# EquiMeal — Initial Database Design Plan
+# EquiMeal — Database Design & Implemented Foundation
 
-> **Note:** No database or Flyway migrations are created in Phase 01. This document defines the relational schema blueprint for Stage 01 (Database Design and Configuration).
-
----
-
-## 1. Core Design Standards
-
-- **Engine:** PostgreSQL (15/16+ recommended) managed exclusively through **Flyway** SQL migrations (`V1__...`, `V2__...`).
-- **Primary Keys:** `UUID` (generated cleanly at application or DB level via `gen_random_uuid()`) for non-enumerable public identifiers, preventing ID guessing/IDOR enumeration.
-- **Timestamps:** All timestamp columns use `TIMESTAMPTZ` stored in **UTC** (`created_at`, `updated_at`, `expires_at`, `prepared_at`).
-- **Concurrency & Allocation Safety:** `food_donations` uses an optimistic locking `version BIGINT` column plus transactional row locking during match acceptance so `remaining_quantity` can never drop below `0`.
-- **Soft Deletion / Auditability:** Financial/impact-relevant entities (`food_donations`, `food_requests`, `deliveries`, `safety_incidents`, `users`) preserve historical integrity via status enums and `audit_logs` rather than destructive hard deletes.
+- **Last Updated:** 2026-12-09 (Phase 03.2 — Database Foundation Completed)
+- **Database Engine:** PostgreSQL 16 (`postgres:16.8-alpine`)
+- **Schema Source of Truth:** Flyway SQL Migrations (`backend/src/main/resources/db/migration/`)
+- **Hibernate Mode:** `spring.jpa.hibernate.ddl-auto: validate`
 
 ---
 
-## 2. Main Entities & Responsibilities
+## 1. Core Design Standards & Approved Decisions
 
+- **Incremental Schema Evolution (Approved Option A):** Phase 03.2 implements only `V2` and `V3` (10 foundational tables) alongside their JPA entities and repositories. Business tables for donations, requests, matching, volunteers, deliveries, notifications, nutrition, feedback, and settings (`V4`–`V7`, 16 future tables; 26 total platform tables) are deferred to their respective feature phases.
+- **Primary Keys:** `UUID` (`gen_random_uuid()`) for user, token, transactional, and audit entities to prevent enumeration/IDOR; `SMALLSERIAL` for compact reference lookup tables (`districts`, `food_categories`, `allergens`).
+- **Timestamps:** All timestamps use `TIMESTAMPTZ` stored in **UTC** and rendered in `Asia/Colombo` on the client.
+- **Standardized Quantity Units (Approved):** Future donations and food requests use `KG`, `SERVINGS`, `PACKS`, and `LITERS`; matching requires compatible units without implicit cross-unit conversions.
+- **Account Approval Policy (Approved):**
+  - `DONOR`: Email verification; organization verification handled separately.
+  - `BENEFICIARY`: Email verification.
+  - `NGO`: Email verification + mandatory administrator approval.
+  - `VOLUNTEER`: Email verification + mandatory administrator approval before delivery assignment or access to sensitive beneficiary information.
+  - `ADMIN`: Secure manual provisioning only (no default admin seeded in Flyway; public registration blocked).
+- **Food Safety & Allergen Semantics:**
+  - `food_categories.default_storage_type` is informational guidance only, not guaranteed food safety.
+  - Undeclared allergen data on future donations must always be treated as unknown, never as evidence that food is allergen-free.
+- **Non-Destructive Lifecycle:** Historical/user entities use `ON DELETE RESTRICT` and status enums (`PENDING_VERIFICATION`, `ACTIVE`, `SUSPENDED`, `DEACTIVATED`) instead of cascading hard deletes.
+
+---
+
+## 2. Implemented Tables (Phase 03.2: 10 Tables)
+
+### 2.1 `V2__create_reference_tables_and_seed.sql` (3 Tables)
+| Table | Purpose | Key Constraints & Seed Data |
+| :--- | :--- | :--- |
+| `districts` | All 25 Sri Lankan districts across 9 provinces with ISO 3166-2:LK codes and district-center coordinates. | `UNIQUE(code)`, `UNIQUE(name_en)`, lat/lng bounds check; 25 districts seeded (`name_si`/`name_ta` `NULL` pending verified catalogs). |
+| `food_categories` | Normalized food categories and default storage guidance. | `UNIQUE(code)`, `UNIQUE(name_en)`, `CHECK(default_storage_type IN ('AMBIENT','REFRIGERATED','FROZEN'))`; 8 categories seeded. |
+| `allergens` | Standardized allergen reference catalog. | `UNIQUE(code)`, `UNIQUE(name_en)`; 9 allergens seeded. |
+
+### 2.2 `V3__create_users_auth_and_profiles.sql` (7 Tables)
 | Table | Purpose | Key Constraints & Ownership |
 | :--- | :--- | :--- |
-| `users` | Core auth identity, hashed password, role, account status, email verification status, locale preference | `UNIQUE(email)`, `CHECK(role IN ('DONOR','BENEFICIARY','NGO','VOLUNTEER','ADMIN'))` |
-| `refresh_tokens` | Rotating refresh token hashes, family ID, expiry, revocation status | `FK user_id -> users(id)`, `UNIQUE(token_hash)` |
-| `user_profiles` | Shared display name, phone, district (25 SL districts), address, verification status | `PK/FK user_id -> users(id)` (1:1) |
-| `ngo_profiles` | Registration number, org type, service capacity, admin verification timestamp & reviewer | `PK/FK user_id -> users(id)`, `UNIQUE(registration_number)` |
-| `volunteer_profiles` | Availability status, vehicle type, service districts, completed delivery count | `PK/FK user_id -> users(id)` |
-| `food_donations` | Surplus food listing, category, unit, `total_quantity`, `remaining_quantity`, `prepared_at`, `expires_at`, storage type, pickup window, coordinates, safety checklist flag, status, `version` | `FK donor_id -> users(id)`, `CHECK(remaining_quantity >= 0 AND remaining_quantity <= total_quantity)`, `CHECK(expires_at > created_at)` |
-| `donation_images` | Cloudinary image URLs and `public_id` per donation | `FK donation_id -> food_donations(id)` |
-| `food_requests` | Food request, category, unit, `required_quantity`, `fulfilled_quantity`, `beneficiaries_count`, `urgency_level`, dietary notes, district, `required_by`, status | `FK requester_id -> users(id)`, `CHECK(beneficiaries_count > 0)`, `CHECK(fulfilled_quantity >= 0)` |
-| `food_matches` | Candidate or accepted pairing between donation and request, `allocated_quantity`, `match_score`, `score_breakdown` (JSONB), status | `FK donation_id -> food_donations(id)`, `FK request_id -> food_requests(id)`, `CHECK(allocated_quantity > 0)` |
-| `deliveries` | Volunteer delivery execution for an accepted match, status timeline timestamps, pickup/delivery notes, receiver confirmation | `FK match_id -> food_matches(id)` (`UNIQUE`), `FK volunteer_id -> users(id)` (nullable until claimed) |
-| `food_safety_incidents` | Unsafe food reports, recall actions, severity, resolution status, admin reviewer | `FK donation_id -> food_donations(id)`, `FK reported_by -> users(id)` |
-| `nutrition_profiles` | Cached/reference nutritional estimates (calories, protein, carbs, fat, fiber, source label) per donation or reference item | `FK donation_id -> food_donations(id)` (nullable for reference catalog) |
-| `notifications` | In-app notification records, type, read flag, metadata link | `FK user_id -> users(id)` |
-| `feedback_ratings` | Rating (1–5), written comment, moderation status, linked delivery/donation | `FK author_id -> users(id)`, `FK delivery_id -> deliveries(id)` |
-| `audit_logs` | Immutable security & admin audit trail (actor, action, target entity, metadata JSONB, IP, timestamp) | `FK actor_id -> users(id)` (nullable for system jobs) |
+| `users` | Core auth identity, BCrypt hash, role, account status, email verification, locale, `@Version`. | `UNIQUE(email)`, `uq_users_email_lower` (`LOWER(email)`), `CHECK(role)`, `CHECK(status)`, `CHECK(preferred_locale IN ('en','si','ta'))`, `CHECK(updated_at >= created_at)`. |
+| `refresh_tokens` | SHA-256 hashed rotating refresh tokens with family reuse detection. | `FK user_id -> users(id) ON DELETE CASCADE`, `UNIQUE(token_hash)`, `CHECK(expires_at > created_at)`, `FK replaced_by_token_id`. |
+| `user_security_tokens` | SHA-256 hashed single-use email verification and password reset tokens. | `FK user_id -> users(id) ON DELETE CASCADE`, `UNIQUE(token_hash)`, `CHECK(token_type IN ('EMAIL_VERIFICATION','PASSWORD_RESET'))`, `CHECK(expires_at > created_at)`. |
+| `user_profiles` | Shared 1:1 user contact and district profile. | Shared `PK/FK user_id -> users(id) ON DELETE RESTRICT`, `FK district_id -> districts(id) ON DELETE RESTRICT`. |
+| `donor_profiles` | 1:1 Food Donor extension (`donor_type`, org name, optional verification). | Shared `PK/FK user_id -> users(id) ON DELETE RESTRICT`, `FK verified_by -> users(id) ON DELETE SET NULL`, verification-metadata consistency check. |
+| `ngo_profiles` | 1:1 NGO extension requiring mandatory admin verification. | Shared `PK/FK user_id -> users(id) ON DELETE RESTRICT`, `UNIQUE(registration_number)`, `CHECK(capacity_servings IS NULL OR capacity_servings > 0)`, verification consistency check. |
+| `audit_logs` | Immutable security and administrative audit log (`JSONB` metadata). | `FK actor_id -> users(id) ON DELETE SET NULL`, `idx_audit_logs_entity`, `idx_audit_logs_actor`. |
+
+*(Cross-table rules enforced by application services: `donor_profiles` belongs only to `DONOR` users; `ngo_profiles` belongs only to `NGO` users; `verified_by` references an `ADMIN` user.)*
 
 ---
 
-## 3. Initial Entity-Relationship Diagram (Mermaid)
+## 3. Implemented Entity-Relationship Diagram (V2 & V3)
 
 ```mermaid
 erDiagram
-    USERS ||--o{ REFRESH_TOKENS : has
+    DISTRICTS ||--o{ USER_PROFILES : locates
+    USERS ||--o{ REFRESH_TOKENS : holds
+    USERS ||--o{ USER_SECURITY_TOKENS : verifies
     USERS ||--|| USER_PROFILES : owns
+    USERS ||--o| DONOR_PROFILES : extends
     USERS ||--o| NGO_PROFILES : extends
-    USERS ||--o| VOLUNTEER_PROFILES : extends
-    USERS ||--o{ FOOD_DONATIONS : creates
-    USERS ||--o{ FOOD_REQUESTS : submits
-    USERS ||--o{ DELIVERIES : fulfills
-    USERS ||--o{ NOTIFICATIONS : receives
     USERS ||--o{ AUDIT_LOGS : triggers
 
-    FOOD_DONATIONS ||--o{ DONATION_IMAGES : contains
-    FOOD_DONATIONS ||--o| NUTRITION_PROFILES : estimates
-    FOOD_DONATIONS ||--o{ FOOD_MATCHES : allocates
-    FOOD_DONATIONS ||--o{ FOOD_SAFETY_INCIDENTS : flags
-
-    FOOD_REQUESTS ||--o{ FOOD_MATCHES : receives
-    FOOD_MATCHES ||--o| DELIVERIES : dispatches
-    DELIVERIES ||--o{ FEEDBACK_RATINGS : rated_by
-
+    DISTRICTS {
+        smallint id PK
+        string code UK
+        string name_en UK
+        string province
+        numeric centroid_lat
+        numeric centroid_lng
+    }
+    FOOD_CATEGORIES {
+        smallint id PK
+        string code UK
+        string name_en UK
+        string default_storage_type
+        boolean is_perishable
+        boolean active
+    }
+    ALLERGENS {
+        smallint id PK
+        string code UK
+        string name_en UK
+    }
     USERS {
         uuid id PK
         string email UK
@@ -67,71 +91,72 @@ erDiagram
         string status
         boolean email_verified
         string preferred_locale
+        bigint version
         timestamptz created_at
+        timestamptz updated_at
+    }
+    REFRESH_TOKENS {
+        uuid id PK
+        uuid user_id FK
+        string token_hash UK
+        uuid token_family_id
+        timestamptz expires_at
+        timestamptz revoked_at
+    }
+    USER_SECURITY_TOKENS {
+        uuid id PK
+        uuid user_id FK
+        string token_hash UK
+        string token_type
+        timestamptz expires_at
+        timestamptz used_at
     }
     USER_PROFILES {
         uuid user_id PK,FK
         string full_name
         string phone
-        string district
+        smallint district_id FK
+        string address_line
+    }
+    DONOR_PROFILES {
+        uuid user_id PK,FK
+        string donor_type
+        string organization_name
         string verification_status
+        uuid verified_by FK
     }
-    FOOD_DONATIONS {
-        uuid id PK
-        uuid donor_id FK
-        string title
-        string category
-        decimal total_quantity
-        decimal remaining_quantity
-        string unit
-        string storage_type
-        timestamptz expires_at
-        string district
-        string status
-        bigint version
+    NGO_PROFILES {
+        uuid user_id PK,FK
+        string organization_name
+        string registration_number UK
+        integer capacity_servings
+        string verification_status
+        uuid verified_by FK
     }
-    FOOD_REQUESTS {
+    AUDIT_LOGS {
         uuid id PK
-        uuid requester_id FK
-        string category
-        decimal required_quantity
-        decimal fulfilled_quantity
-        string unit
-        int beneficiaries_count
-        string urgency_level
-        string district
-        timestamptz required_by
-        string status
-    }
-    FOOD_MATCHES {
-        uuid id PK
-        uuid donation_id FK
-        uuid request_id FK
-        decimal allocated_quantity
-        decimal match_score
-        jsonb score_breakdown
-        string status
-    }
-    DELIVERIES {
-        uuid id PK
-        uuid match_id FK,UK
-        uuid volunteer_id FK
-        string status
-        timestamptz picked_up_at
-        timestamptz delivered_at
-        boolean receiver_confirmed
+        uuid actor_id FK
+        string action
+        string entity_type
+        uuid entity_id
+        jsonb metadata
+        timestamptz created_at
     }
 ```
 
 ---
 
-## 4. Planned Indexing & Data Ownership Strategy
+## 4. Future Planned Tables (Deferred: 16 Tables)
 
-- **Indexes:**
-  - `food_donations(status, district, expires_at)` for fast active donation search and expiry scheduler sweeps.
-  - `food_requests(status, district, urgency_level, required_by)` for matching engine queries.
-  - `food_matches(donation_id, status)` and `food_matches(request_id, status)`.
-  - `deliveries(volunteer_id, status)` and `notifications(user_id, is_read, created_at DESC)`.
-- **Ownership Rules:**
-  - Every mutable table links cleanly to `users(id)` via `donor_id`, `requester_id`, `volunteer_id`, `author_id`, or `user_id`.
-  - Beneficiary addresses and contact info live in `user_profiles` / `food_requests` and are projected out of public/donor DTOs via dedicated Mapper methods.
+- **Stage 02 (`V4` Donations & Safety, `V5` Requests — 6 tables):** `food_donations`, `donation_images`, `donation_allergens`, `food_safety_incidents`, `food_requests`, `request_allergens`.
+- **Stage 03 (`V6` Smart Distribution & Notifications — 7 tables):** `volunteer_profiles`, `volunteer_service_districts`, `food_matches` (with partial unique active-match index), `deliveries`, `delivery_status_history`, `notifications`, `notification_preferences`.
+- **Stage 04 (`V7` Nutrition, Feedback & Settings — 3 tables):** `nutrition_profiles`, `feedback_ratings`, `platform_settings`.
+
+---
+
+## 5. Remaining Open Business Rules (For Future Phases)
+
+1. **NGO-Only Bulk Routing (Feature 04):** Whether large commercial/hotel surplus donations must route strictly through verified NGOs vs. direct beneficiary matching.
+2. **Minimum Expiry Buffer (Feature 02/09):** Minimum remaining shelf-life threshold (e.g., 2 hours for cooked meals, 24 hours for dry goods) to block new donations/matches.
+3. **Sri Lankan Nutrition Dataset Source (Feature 05):** Curated local dish/staple mapping table paired with USDA FoodData Central.
+4. **Public Map Privacy Radius (Feature 06):** Confirming Divisional Secretariat vs. District centroid masking rules.

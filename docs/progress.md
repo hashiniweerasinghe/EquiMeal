@@ -1,8 +1,8 @@
 # EquiMeal — Development Progress Checklist
 
-**Current Stage:** Stage 01 — Project Foundation  
-**Current Phase:** Phase 02 — Project Initialization and Environment Setup (Verified & Completed, awaiting Phase 03 approval)  
-**Next Recommended Phase:** Phase 03 — Database Design and Configuration  
+- **Current Stage:** Stage 01 — Project Foundation
+- **Current Phase:** Phase 03 — Database Design and Configuration (Completed & Verified, awaiting Phase 04 approval)
+- **Next Recommended Phase:** Phase 04 — Global UI Design System
 
 ---
 
@@ -11,7 +11,8 @@
 - [x] **02. Project Initialization and Environment Setup** (Frontend, Backend, Docker PostgreSQL 16, Health API, Design Tokens)
   - *Final Verification Results:* `SecurityConfig.java` refactored to explicit lambda customizers (0 IDE/compiler warnings); unused Flyway private repositories disabled in `backend/pom.xml` (0 Maven HTTP 401 warnings); `.\mvnw.cmd clean test` passed (`Tests run: 7, Failures: 0, Errors: 0, Skipped: 0`); frontend switched to Webpack mode (`@tailwindcss/postcss`, `favicon.ico` in `public/`, zero `forceWorkerThreads` warnings) with `prettier`, `tsc --noEmit`, `eslint`, and `next build --webpack` passing cleanly; live PostgreSQL (`5432`), Spring Boot (`/api/v1/health`, `/actuator/health`, `401` protected check, CORS), and Next.js (`3000`) verified.
   - *Pre-Push Security Hardening:* Audited commit `75cb83c` (no API keys, JWT secrets, or `.env` files committed); removed literal PostgreSQL credential fallbacks from `docker-compose.yml` using required env-var validation (`:?`), scrubbed machine-specific paths from `docs/environment-checklist.md`, and verified `docker compose config --quiet` and `git diff --check`.
-- [ ] **03. Database Design and Configuration**
+- [x] **03. Database Design and Configuration** (`V2` reference tables & seed + `V3` users/auth/profiles/audit, JPA entities/repositories, Testcontainers verified)
+  - *Phase 03.1 & 03.2 Results:* Preserved `V1__init_baseline.sql`; implemented 10 foundational PostgreSQL tables (`V2` + `V3`) and 10 matching JPA entities/repositories; added Testcontainers `2.0.5` (`test` scope); verified `.\mvnw.cmd clean test` (`Tests run: 14, Failures: 0, Errors: 0, Skipped: 0`), dev DB `equimeal_db` Flyway `V1`–`V3` validation (`25` districts, `8` categories, `9` allergens, `0` users), and live `/api/v1/health` + `/actuator/health` (`UP`).
 - [ ] **04. Global UI Design System**
 - [ ] **05. Public Landing Page and Navigation**
 
