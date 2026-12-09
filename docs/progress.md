@@ -1,7 +1,7 @@
 # EquiMeal — Development Progress Checklist
 
 - **Current Stage:** Stage 01 — Project Foundation
-- **Current Phase:** Phase 04 — Global UI Design System (Completed & Verified, awaiting Phase 05 approval)
+- **Current Phase:** Phase 04.8 — Dependency Security Hardening (Completed & Verified, awaiting Phase 05 approval)
 - **Next Recommended Phase:** Phase 05 — Public Landing Page and Navigation
 
 ---
@@ -15,6 +15,7 @@
   - *Phase 03.1 & 03.2 Results:* Preserved `V1__init_baseline.sql`; implemented 10 foundational PostgreSQL tables (`V2` + `V3`) and 10 matching JPA entities/repositories; added Testcontainers `2.0.5` (`test` scope); verified `.\mvnw.cmd clean test` (`Tests run: 14, Failures: 0, Errors: 0, Skipped: 0`), dev DB `equimeal_db` Flyway `V1`–`V3` validation (`25` districts, `8` categories, `9` allergens, `0` users), and live `/api/v1/health` + `/actuator/health` (`UP`).
 - [x] **04. Global UI Design System** (Tokens, Typography, 25+ UI/Feedback Primitives, Layout Shells, Dev Showcase, Vitest/RTL)
   - *Phase 04.1 & 04.2 Results:* Installed `radix-ui` (`1.8.4`), `sonner` (`2.0.8`), and Vitest `4.1.12` + RTL `16.3.3`; implemented semantic tokens & accessibility styles in `globals.css`, all reusable UI/feedback/layout components, and dev-only `/design-system` showcase (`HTTP 200` in dev, `HTTP 404` in production); verified `format:check`, `typecheck`, `lint`, `vitest run` (`11/11` passing), `next build --webpack`, and live `/` + `/api/v1/health` (`UP`).
+  - *Phase 04.8 Dependency Security Hardening:* Verified high-severity advisory `GHSA-mrhx-c7xc-m3w5` (`CWE-770`, CVSS `7.5`) affecting `zod < 4.6.6`; upgraded `zod` from `3.25.76` to `4.6.6` (`^4.6.6` in `frontend/package.json`) while keeping `@hookform/resolvers@5.9.2` (peer `"zod": "^3.25.0 || ^4.0.0"`) and `typescript@5.9.3` unchanged; updated `emailSchema` in `frontend/src/validations/common.ts` to `z.string().trim().pipe(z.email(...))` for non-deprecated Zod v4 support; added `frontend/tests/validations/common.test.tsx` (`4` validation/RHF/oversized-collection tests); verified `format:check`, `typecheck`, `lint`, `vitest run` (`4` files, `15/15` passed), `next build --webpack`, `npm audit` (`0` vulnerabilities), `npm audit --omit=dev` (`0` vulnerabilities), dev/prod route gating (`/` `200`, `/design-system` `200` dev / `404` prod), and live backend `/api/v1/health` + `/actuator/health` (`UP`).
 - [ ] **05. Public Landing Page and Navigation**
 
 ## Stage 02 — Core Features
