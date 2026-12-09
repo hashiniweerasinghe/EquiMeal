@@ -1,8 +1,8 @@
 # EquiMeal — Development Progress Checklist
 
 - **Current Stage:** Stage 01 — Project Foundation
-- **Current Phase:** Phase 03 — Database Design and Configuration (Completed & Verified, awaiting Phase 04 approval)
-- **Next Recommended Phase:** Phase 04 — Global UI Design System
+- **Current Phase:** Phase 04 — Global UI Design System (Completed & Verified, awaiting Phase 05 approval)
+- **Next Recommended Phase:** Phase 05 — Public Landing Page and Navigation
 
 ---
 
@@ -13,7 +13,8 @@
   - *Pre-Push Security Hardening:* Audited commit `75cb83c` (no API keys, JWT secrets, or `.env` files committed); removed literal PostgreSQL credential fallbacks from `docker-compose.yml` using required env-var validation (`:?`), scrubbed machine-specific paths from `docs/environment-checklist.md`, and verified `docker compose config --quiet` and `git diff --check`.
 - [x] **03. Database Design and Configuration** (`V2` reference tables & seed + `V3` users/auth/profiles/audit, JPA entities/repositories, Testcontainers verified)
   - *Phase 03.1 & 03.2 Results:* Preserved `V1__init_baseline.sql`; implemented 10 foundational PostgreSQL tables (`V2` + `V3`) and 10 matching JPA entities/repositories; added Testcontainers `2.0.5` (`test` scope); verified `.\mvnw.cmd clean test` (`Tests run: 14, Failures: 0, Errors: 0, Skipped: 0`), dev DB `equimeal_db` Flyway `V1`–`V3` validation (`25` districts, `8` categories, `9` allergens, `0` users), and live `/api/v1/health` + `/actuator/health` (`UP`).
-- [ ] **04. Global UI Design System**
+- [x] **04. Global UI Design System** (Tokens, Typography, 25+ UI/Feedback Primitives, Layout Shells, Dev Showcase, Vitest/RTL)
+  - *Phase 04.1 & 04.2 Results:* Installed `radix-ui` (`1.8.4`), `sonner` (`2.0.8`), and Vitest `4.1.12` + RTL `16.3.3`; implemented semantic tokens & accessibility styles in `globals.css`, all reusable UI/feedback/layout components, and dev-only `/design-system` showcase (`HTTP 200` in dev, `HTTP 404` in production); verified `format:check`, `typecheck`, `lint`, `vitest run` (`11/11` passing), `next build --webpack`, and live `/` + `/api/v1/health` (`UP`).
 - [ ] **05. Public Landing Page and Navigation**
 
 ## Stage 02 — Core Features

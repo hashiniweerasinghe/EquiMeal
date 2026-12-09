@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil, Plus_Jakarta_Sans } from "next/font/google";
+import { Toaster } from "@/components/feedback/toaster";
 import { QueryProvider } from "@/lib/query-provider";
 import "@/styles/globals.css";
 
@@ -50,7 +51,13 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${inter.variable} ${notoSinhala.variable} ${notoTamil.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <QueryProvider>{children}</QueryProvider>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <QueryProvider>
+          {children}
+          <Toaster />
+        </QueryProvider>
       </body>
     </html>
   );

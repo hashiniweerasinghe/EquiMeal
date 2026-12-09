@@ -1,14 +1,15 @@
 # EquiMeal — Official UI/UX Design System
 
-**Design Theme:** Modern Sustainable Green  
-**Brand Personality:** Trustworthy, Sustainable, Professional, Compassionate, Accessible, Innovative  
-**Visual Direction:** Clean modern SaaS clarity paired with warm, human-centered social impact storytelling. No generic AI gradients, no visual clutter, no inconsistent styles.
+- **Last Updated:** 2026-12-09 (Phase 04.2 — Global UI & Design System Implemented)
+- **Design Theme:** Modern Sustainable Green
+- **Brand Personality:** Trustworthy, Sustainable, Professional, Compassionate, Accessible, Innovative
+- **Visual Direction:** Clean modern SaaS clarity paired with warm, human-centered social impact storytelling. No generic AI gradients, no visual clutter, no inconsistent styles.
 
 ---
 
-## 1. Mandatory Color Palette (Exact Design Tokens)
+## 1. Mandatory Color Palette & Derived Semantic Tokens
 
-These exact CSS custom properties must be used across `frontend/src/styles/globals.css` and mapped cleanly into Tailwind CSS theme tokens. **Do not introduce unrelated brand colors.**
+All 18 mandatory EquiMeal tokens are defined in `frontend/src/styles/globals.css` and mapped via Tailwind CSS v4 `@theme inline`. **Do not introduce unrelated brand colors.**
 
 ```css
 :root {
@@ -42,60 +43,80 @@ These exact CSS custom properties must be used across `frontend/src/styles/globa
 }
 ```
 
+### Derived Tokens (Implemented in `globals.css`)
+- **Semantic Alert Surfaces & Foregrounds:** `--success-light` (`#DCFCE7`), `--success-border` (`#86EFAC`), `--success-foreground` (`#14532D`), `--warning-light` (`#FEF3C7`), `--warning-border` (`#FDE68A`), `--warning-foreground` (`#78350F`), `--error-light` (`#FEF2F2`), `--error-border` (`#FCA5A5`), `--error-foreground` (`#991B1B`), `--info-light` (`#EFF6FF`), `--info-border` (`#BFDBFE`), `--info-foreground` (`#1E40AF`).
+- **Accessible Form Control Border:** `--control-border` (`#6B7D74`) provides `>= 3:1` non-text contrast against `#FFFFFF` and `#F8FAF7` (WCAG 2.2 SC 1.4.11).
+- **Elevation & Radius Scale:** `--radius-sm` (`0.5rem`), `--radius-md` (`0.625rem`), `--radius-lg` (`0.75rem`), `--radius-xl` (`1rem`); `--shadow-xs`, `--shadow-sm`, `--shadow-md`.
+
 ### Color Usage & Contrast Rules (WCAG 2.2 AA)
-| Token | Hex | Intended Usage | Accessibility Note |
+- Pair `#FFFFFF` only with `--brand-primary` (`9.11:1`), `--button-primary` (`5.02:1`), `--button-hover` (`7.13:1`), `--error` (`4.83:1`), and `--info` (`5.17:1`).
+- Never place normal white text on `--brand-green` (`3.30:1`), `--brand-secondary` (`2.15:1`), or `--warning` (`3.19:1`). Pair `--brand-accent` (`10.64:1`), `--brand-secondary` (`6.95:1`), and `--green-light` (`8.30:1`) with `#172B23` or `#14532D`.
+- On `--surface-muted` (`#F1F5F3`), use `--text-secondary` (`#475569`) instead of `--text-muted` (`#64748B`, which measures `4.33:1` on `#F1F5F3`).
+
+---
+
+## 2. Typography & Multilingual Support
+
+Loaded via `next/font/google` in `frontend/src/app/layout.tsx` (`display: "swap"`):
+
+| Purpose | Font Family | Weights | CSS Variable |
 | :--- | :--- | :--- | :--- |
-| `--brand-primary` | `#14532D` | Primary navigation bar, dashboard sidebar, footer, primary brand headers | Use `#FFFFFF` or `#F8FAF7` text on `#14532D` (high contrast > 9:1). |
-| `--brand-green` | `#16A34A` | Icons, active nav indicators, chart primary series, subtle brand graphics | Do not use light text on `#16A34A` for small body text; pair with dark text or use `#15803D` for white-text buttons. |
-| `--brand-accent` | `#86EFAC` | Soft highlights, badges, decorative accents | **Always** pair with dark text (`#172B23` or `#14532D`). |
-| `--brand-secondary` | `#F59E0B` | Urgency indicators (`HIGH` / `CRITICAL`), secondary highlights | **Always** pair with dark text (`#172B23`) for readable contrast. |
-| `--button-primary` | `#15803D` | Primary action buttons (`Submit`, `Donate Food`, `Accept Match`) | Pair with `#FFFFFF` text (~5.0:1 contrast). Hover uses `--button-hover` (`#166534`). |
-| `--green-light` | `#DCFCE7` | Success/verified pill backgrounds, active subtle row tints | Pair with `#14532D` or `#172B23` text. |
-| `--background` | `#F8FAF7` | Page canvas (Organic White) | Pair with `--text-primary` (`#172B23`). |
-| `--surface` | `#FFFFFF` | Cards, modals, tables, form containers | Use `--border` (`#E2E8E4`) `1px solid` borders for crisp separation. |
-| `--surface-muted` | `#F1F5F3` | Table headers, secondary panels, skeleton bases, input disabled backgrounds | Keep subtle hierarchy against `#FFFFFF`. |
+| **Headings** | `Plus Jakarta Sans` | 600, 700, 800 | `--font-plus-jakarta` |
+| **Body & UI** | `Inter` | 400, 500, 600 | `--font-inter` |
+| **Sinhala** | `Noto Sans Sinhala` | 400, 500, 600, 700 | `--font-noto-sinhala` |
+| **Tamil** | `Noto Sans Tamil` | 400, 500, 600, 700 | `--font-noto-tamil` |
+
+- Body defaults to `16px` (`line-height: 1.6`); localized Sinhala/Tamil text uses `leading-[1.7]` and flexible container widths (`min-h-*`, avoiding fixed-width buttons) to prevent label clipping.
+- Numeric table cells and KPIs use `tabular-nums`.
 
 ---
 
-## 2. Typography
+## 3. Component Architecture & Usage Examples
 
-Load via `next/font/google` (with `display: 'swap'` and CSS variables) so performance and script rendering stay optimal:
+Components use `class-variance-authority`, `cn()` (`clsx` + `tailwind-merge`), React 19, and unified `radix-ui` primitives. Server Components are the default; `"use client"` is scoped strictly to interactive leaves.
 
-| Purpose | Font Family | Weights | Usage |
-| :--- | :--- | :--- | :--- |
-| **Headings** | `Plus Jakarta Sans` | 600, 700, 800 | Hero titles, section headings, card titles, KPI numbers |
-| **Body & UI** | `Inter` | 400, 500, 600 | Paragraphs, form labels, table cells, navigation links |
-| **Sinhala** | `Noto Sans Sinhala` | 400, 500, 600, 700 | Fallback/active font when locale is `si` |
-| **Tamil** | `Noto Sans Tamil` | 400, 500, 600, 700 | Fallback/active font when locale is `ta` |
+### Implemented Component Inventory
+- **Actions (`src/components/ui/`):** `Button` (`default`, `outline`, `secondary`, `ghost`, `destructive`, `link`, `isLoading`, `asChild`), `IconButton` (requires `aria-label`).
+- **Form Controls (`src/components/ui/`):** `Label`, `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `FormField` (links `htmlFor`, `aria-describedby`, `aria-invalid`, and `role="alert"` error text).
+- **Data & Surfaces (`src/components/ui/`):** `Card` (+ `CardFooter`), `Badge`, `Avatar`, `Table` (responsive scroll wrapper), `Pagination`.
+- **Overlays & Navigation (`src/components/ui/`, `src/components/layout/`):** `Dialog`, `ConfirmDialog`, `DropdownMenu`, `Tooltip`, `Tabs`, `Breadcrumbs`.
+- **Feedback (`src/components/feedback/`):** `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `ErrorState`, `Toaster` (`sonner`).
+- **Global Layout Shells (`src/components/layout/`, `src/config/navigation.ts`):** `PageContainer`, `SectionContainer`, `PublicHeader`, `MobileNav`, `PublicFooter`, `DashboardShell`, `DashboardSidebar` (typed preview navigation for `DONOR`, `BENEFICIARY`, `NGO`, `VOLUNTEER`, `ADMIN`).
 
-### Multilingual Typography Guidance
-- Sinhala and Tamil scripts often have taller ascenders/descenders and longer word lengths than English.
-- Apply `leading-relaxed` (`line-height: 1.6–1.7`) on localized body text and avoid fixed-width/height buttons that clip translated labels.
+### Example Usage (`FormField` + `Button`)
+```tsx
+<FormField label="Donation Title" required error={errors.title?.message}>
+  <Input placeholder="Enter food item title" />
+</FormField>
 
----
-
-## 3. Shape, Spacing, Elevation & Motion
-
-- **Button Radius:** `8px` – `12px` (`rounded-lg` to `rounded-xl`).
-- **Card / Panel Radius:** `12px` – `16px` (`rounded-xl` to `rounded-2xl`).
-- **Shadows:** Subtle, clean borders (`1px solid var(--border)`) paired with soft elevation (`0 1px 3px rgba(23, 43, 35, 0.06)`). Avoid heavy drop shadows.
-- **Spacing Scale:** Consistent `4px` base grid (`4, 8, 12, 16, 24, 32, 48, 64px`) with generous whitespace around forms and cards.
-- **Animations:** Purposeful micro-interactions only (150–200ms ease transitions on hover, focus, drawer slide, toast entry). Respect `prefers-reduced-motion`.
+<Button isLoading={isSubmitting} loadingText="Saving...">
+  Publish Donation
+</Button>
+```
 
 ---
 
-## 4. Standard UI Components & States
+## 4. Responsive & Accessibility Conventions
 
-Built on **shadcn/ui** + **Tailwind CSS** + **Lucide React**:
+- **Breakpoints:** Mobile-first across `sm` (`640px`), `md` (`768px`), `lg` (`1024px`), `xl` (`1280px`), and `2xl` (`1536px`).
+- **Accessibility:**
+  - Skip-to-content link (`.skip-link` in `globals.css`) targeting `<main id="main-content">` (no nested `<main>` landmarks).
+  - Global `:focus-visible` `2px` `--brand-green` outline with `2px` offset.
+  - `@media (prefers-reduced-motion: reduce)` disables animations/transitions.
+  - Radix UI primitives enforce modal focus trapping, focus restoration, Escape-to-close, and arrow-key navigation.
+  - *Note:* Automated tests and contrast calculations support accessibility readiness, but full WCAG 2.2 AA compliance still requires manual screen-reader and keyboard testing across future feature pages.
 
-1. **Navigation:**
-   - Public top bar: Brand mark (`EquiMeal`), concise links, locale switcher (`EN | සිං | தமிழ்`), Login / Register CTAs, mobile slide-over drawer.
-   - Dashboard shell: Collapsible Forest Green (`#14532D`) sidebar on desktop, bottom/drawer nav on mobile, top utility bar with breadcrumbs, notifications bell, and role badge.
-2. **Forms & Validation:** React Hook Form + Zod; inline field error text (`--error`), clear required markers, `aria-describedby` links, disabled submit state with spinner during API calls.
-3. **Data Tables:** Responsive tables (card fallback on small screens), clear status badges, server-side pagination, search/filter bar, sortable columns.
-4. **System Feedback States (Mandatory on every async view):**
-   - **Loading:** Skeleton loaders matching card/table geometry (`--surface-muted`).
-   - **Empty State:** Friendly illustration/icon, clear explanation, and primary CTA (e.g., *"No donations match your filters — Clear filters"*).
-   - **Error State:** Accessible alert with retry button (`--error`).
-   - **Notifications & Confirmation:** Toast alerts for async outcomes; confirmation dialogs for destructive actions (cancel donation, recall food, suspend user).
-5. **Accessibility Baseline:** Full keyboard tab order, visible focus outlines (`2px solid var(--brand-green)`), skip-to-content link, `alt` text on all food/community images.
+---
+
+## 5. Installed Design System & Testing Dependencies
+
+- **Runtime:** `radix-ui` (`1.8.4`), `sonner` (`2.0.8`), `lucide-react` (`^0.511.0`), `class-variance-authority` (`^0.7.1`), `clsx` (`^2.1.1`), `tailwind-merge` (`^3.2.0`).
+- **Testing (`devDependencies`):** `vitest` (`4.1.12`), `@vitejs/plugin-react` (`6.3.1`), `@testing-library/react` (`16.3.3`), `@testing-library/jest-dom` (`7.0.1`), `@testing-library/user-event` (`14.6.14`), `jsdom` (`31.0.1`).
+
+---
+
+## 6. Development Showcase & Verification Results
+
+- **Showcase Route:** `http://localhost:3000/design-system` (available only when `process.env.NODE_ENV === "development"` via dynamic Server Component guard; verified returning `HTTP 200` in dev and `HTTP 404` under `next start` production mode).
+- **Automated Checks:** `npm.cmd run format:check`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run test` (`3` test files, `11/11` tests passing), and `npm.cmd run build` (`next build --webpack`) all passed.
+- **Deferred Scope & Limitations:** Public landing page (Phase 05), auth/role dashboards (Stage 02+), domain-specific feature cards, and full Sinhala/Tamil switching (Stage 04) remain deferred. Live Chrome DevTools visual/screenshot checks were skipped because Chrome remote debugging (`DevToolsActivePort`) was unavailable in this environment.

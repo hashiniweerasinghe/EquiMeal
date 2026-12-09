@@ -29,6 +29,33 @@
   --error: #dc2626;
   --info: #2563eb;
 
+  /* Derived Semantic Surface, Border & Foreground Tokens */
+  --brand-primary-border: #1e6b3d;
+  --success-light: #dcfce7;
+  --success-border: #86efac;
+  --success-foreground: #14532d;
+  --warning-light: #fef3c7;
+  --warning-border: #fde68a;
+  --warning-foreground: #78350f;
+  --error-light: #fef2f2;
+  --error-border: #fca5a5;
+  --error-foreground: #991b1b;
+  --info-light: #eff6ff;
+  --info-border: #bfdbfe;
+  --info-foreground: #1e40af;
+
+  /* Accessible Form Control Border (>= 3:1 contrast against #FFFFFF / #F8FAF7 per WCAG 2.2 SC 1.4.11) */
+  --control-border: #6b7d74;
+
+  /* Radius & Elevation Scale */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-xs: 0 1px 2px rgba(23, 43, 35, 0.05);
+  --shadow-sm: 0 1px 3px rgba(23, 43, 35, 0.08);
+  --shadow-md: 0 8px 24px rgba(23, 43, 35, 0.1);
+
   /* shadcn/ui Theme Mappings */
   --foreground: var(--text-primary);
   --card: var(--surface);
@@ -40,14 +67,14 @@
   --secondary: var(--surface-muted);
   --secondary-foreground: var(--text-primary);
   --muted: var(--surface-muted);
-  --muted-foreground: var(--text-muted);
+  --muted-foreground: var(--text-secondary);
   --accent: var(--green-light);
   --accent-foreground: var(--brand-primary);
   --destructive: var(--error);
   --destructive-foreground: #ffffff;
-  --input: var(--border);
+  --input: var(--control-border);
   --ring: var(--brand-green);
-  --radius: 0.75rem;
+  --radius: var(--radius-lg);
 }
 
 @theme inline {
@@ -55,6 +82,7 @@
   --color-brand-green: var(--brand-green);
   --color-brand-accent: var(--brand-accent);
   --color-brand-secondary: var(--brand-secondary);
+  --color-brand-primary-border: var(--brand-primary-border);
   --color-button-primary: var(--button-primary);
   --color-button-hover: var(--button-hover);
   --color-green-light: var(--green-light);
@@ -64,15 +92,28 @@
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
+  --color-control-border: var(--control-border);
 
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
 
   --color-success: var(--success);
+  --color-success-light: var(--success-light);
+  --color-success-border: var(--success-border);
+  --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
+  --color-warning-light: var(--warning-light);
+  --color-warning-border: var(--warning-border);
+  --color-warning-foreground: var(--warning-foreground);
   --color-error: var(--error);
+  --color-error-light: var(--error-light);
+  --color-error-border: var(--error-border);
+  --color-error-foreground: var(--error-foreground);
   --color-info: var(--info);
+  --color-info-light: var(--info-light);
+  --color-info-border: var(--info-border);
+  --color-info-foreground: var(--info-foreground);
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -104,6 +145,10 @@
     border-color: var(--border);
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: var(--background);
     color: var(--text-primary);
@@ -120,5 +165,42 @@
     font-family: var(--font-heading);
     color: var(--text-primary);
     letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-green);
+    outline-offset: 2px;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 100;
+  border-radius: var(--radius-sm);
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

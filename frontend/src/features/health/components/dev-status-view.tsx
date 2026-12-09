@@ -1,15 +1,10 @@
 "use client";
 
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Database,
-  Leaf,
-  Loader2,
-  RefreshCw,
-  Server,
-  ShieldCheck,
-} from "lucide-react";
+import { CheckCircle2, Database, Leaf, RefreshCw, Server, ShieldCheck } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/feedback/alert";
+import { ErrorState } from "@/components/feedback/error-state";
+import { Skeleton } from "@/components/feedback/skeleton";
+import { PageContainer } from "@/components/layout/page-container";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,57 +34,48 @@ export function DevStatusView() {
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
-      <header className="border-b border-[#1E6B3D] bg-[var(--brand-primary)] text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <header className="border-b border-[var(--brand-primary-border)] bg-[var(--brand-primary)] text-white">
+        <PageContainer
+          size="narrow"
+          className="flex flex-wrap items-center justify-between gap-4 py-4"
+        >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-green)] text-white">
               <Leaf className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <p className="text-lg font-bold tracking-tight">EquiMeal</p>
-              <p className="text-xs text-[#DCFCE7]">Equal Access. Better Nutrition.</p>
+              <p className="text-xs text-[var(--green-light)]">Equal Access. Better Nutrition.</p>
             </div>
           </div>
           <Badge variant="accent">Temporary Development Verification Page</Badge>
-        </div>
+        </PageContainer>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-        <div
-          role="note"
-          className="flex flex-col gap-3 rounded-2xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-[#78350F] sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div className="flex items-start gap-3">
-            <AlertTriangle
-              className="mt-0.5 h-5 w-5 shrink-0 text-[var(--warning)]"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="text-sm font-semibold">
-                Temporary Development Verification Page (Not the Final Public Homepage)
-              </p>
-              <p className="text-sm text-[#92400E]">
-                This diagnostic view verifies live Phase 02 connectivity between Next.js, Spring
-                Boot, and PostgreSQL via{" "}
-                <code className="font-mono text-xs">{env.apiBaseUrl}/health</code>.
-              </p>
-            </div>
+      <main id="main-content" className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+        <Alert variant="warning" className="flex-col justify-between sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <AlertTitle>
+              Temporary Development Verification Page (Not the Final Public Homepage)
+            </AlertTitle>
+            <AlertDescription>
+              This diagnostic view verifies live connectivity between Next.js, Spring Boot, and
+              PostgreSQL via <code className="font-mono text-xs">{env.apiBaseUrl}/health</code>.
+            </AlertDescription>
           </div>
           <Button
             type="button"
             variant="default"
             size="sm"
             onClick={() => void refetch()}
-            disabled={isFetching}
-            className="shrink-0"
+            isLoading={isFetching}
+            loadingText="Checking..."
+            className="mt-2 shrink-0 sm:mt-0"
           >
-            <RefreshCw
-              className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            {isFetching ? "Checking..." : "Re-check Connectivity"}
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Re-check Connectivity
           </Button>
-        </div>
+        </Alert>
 
         <section className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -112,16 +98,14 @@ export function DevStatusView() {
             aria-label="Loading live system connectivity checks"
           >
             {[0, 1, 2].map((item) => (
-              <Card key={item} className="animate-pulse">
+              <Card key={item}>
                 <CardHeader>
-                  <div className="h-5 w-32 rounded bg-[var(--surface-muted)]" />
-                  <div className="h-4 w-48 rounded bg-[var(--surface-muted)]" />
+                  <Skeleton className="h-5 w-32" />
+                  <Skeleton className="h-4 w-48" />
                 </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    Checking live status...
-                  </div>
+                <CardContent className="space-y-2">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-4 w-28" />
                 </CardContent>
               </Card>
             ))}
@@ -141,7 +125,7 @@ export function DevStatusView() {
               </CardHeader>
               <CardContent className="space-y-1 text-sm text-[var(--text-secondary)]">
                 <p>Origin: http://localhost:3000</p>
-                <p>Design Tokens & Typography: Loaded</p>
+                <p>Design Tokens &amp; Typography: Loaded</p>
               </CardContent>
             </Card>
 
@@ -214,15 +198,11 @@ export function DevStatusView() {
         )}
 
         {isError ? (
-          <Card className="border-[#FCA5A5] bg-[#FEF2F2]">
-            <CardHeader>
-              <CardTitle className="text-base text-[#991B1B]">Backend Connectivity Error</CardTitle>
-              <CardDescription className="text-[#7F1D1D]">
-                {errorMessage} Ensure PostgreSQL is running via Docker Compose and the Spring Boot
-                backend is running on port 8080.
-              </CardDescription>
-            </CardHeader>
-          </Card>
+          <ErrorState
+            title="Backend Connectivity Error"
+            description={`${errorMessage} Ensure PostgreSQL is running via Docker Compose and the Spring Boot backend is running on port 8080.`}
+            onRetry={() => void refetch()}
+          />
         ) : null}
 
         <Card>
@@ -234,7 +214,7 @@ export function DevStatusView() {
             <p className="font-medium text-[var(--text-primary)]">
               {data?.phase ?? "Phase 02 - Project Initialization and Environment Setup"}
             </p>
-            <Badge variant="neutral">Next: Phase 03 — Database Design and Configuration</Badge>
+            <Badge variant="neutral">Phase 04 — Global UI &amp; Design System Active</Badge>
           </CardContent>
         </Card>
       </main>

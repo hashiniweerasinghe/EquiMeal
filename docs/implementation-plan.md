@@ -33,12 +33,15 @@ Every feature from Phase 02 onward follows this 6-step engineering checklist:
   - Implemented JPA enums, entities, and repositories across `com.equimeal.common.enums`, `reference`, `user`, `auth`, and `audit` matching `BaseEntity` and `hibernate.ddl-auto: validate`.
   - Verified isolated Testcontainers integration tests, dev DB Flyway migration (`V1`–`V3`), and live health endpoints (`14/14` backend tests passing).
 
-### Phase 04 — Global UI Design System *(Recommended Next Task)*
-- **Deliverables:**
-  - Exact CSS variables in `globals.css`, Tailwind theme mapping, Google Fonts (`Plus Jakarta Sans`, `Inter`, `Noto Sans Sinhala`, `Noto Sans Tamil`).
-  - Shared primitives: Button, Card, Badge, Input, DataTable wrapper, Skeletons, EmptyState, ErrorState, ConfirmDialog, Toast provider.
+### Phase 04 — Global UI Design System *(Completed & Verified)*
+- **Delivered:**
+  - Extended `frontend/src/styles/globals.css` with all 18 approved colors, semantic alert surface/foreground tokens, `--control-border` (`>= 3:1`), elevation/radius scale, `:focus-visible`, `.skip-link`, and `prefers-reduced-motion` support.
+  - Installed `radix-ui` (`1.8.4`), `sonner` (`2.0.8`), and Vitest `4.1.12` + React Testing Library `16.3.3`.
+  - Implemented 25+ reusable UI, feedback, and layout primitives (`Button`, `IconButton`, `FormField`, `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Card`, `Badge`, `Avatar`, `Table`, `Pagination`, `Dialog`, `ConfirmDialog`, `DropdownMenu`, `Tooltip`, `Tabs`, `Breadcrumbs`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `ErrorState`, `Toaster`, `PageContainer`, `SectionContainer`, `PublicHeader`, `MobileNav`, `PublicFooter`, `DashboardShell`, `DashboardSidebar`) plus 5-role preview navigation config.
+  - Refactored `DevStatusView` to use semantic tokens and shared feedback components; added development-only `/design-system` showcase (returning `404` in production).
+  - Verified `format:check`, `typecheck`, `lint`, `vitest run` (`11/11` passing), and `next build --webpack`.
 
-### Phase 05 — Public Landing Page & Navigation
+### Phase 05 — Public Landing Page & Navigation *(Recommended Next Task)*
 - **Deliverables:**
   - Responsive public layout (Header, Mobile Drawer, Footer), Home page, About Us, How It Works, Food Safety Guidelines, FAQ, Contact Us, 404/Access Denied pages.
   - Real backend health/public stats integration readiness (no fake hardcoded metrics presented as live data).
