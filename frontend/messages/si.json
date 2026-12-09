@@ -1,0 +1,18 @@
+{
+  "brand": {
+    "name": "EquiMeal",
+    "fullTitle": "EquiMeal – ස්මාර්ට් ආහාර බෙදාහැරීමේ සහ පෝෂණ සහාය වේදිකාව",
+    "tagline": "සමාන ප්‍රවේශය. වඩා හොඳ පෝෂණය."
+  },
+  "devStatus": {
+    "banner": "තාවකාලික සංවර්ධන සත්‍යාපන පිටුව — අවසාන මුල් පිටුව නොවේ",
+    "phaseLabel": "වත්මන් සංවර්ධන අදියර",
+    "frontendStatus": "ඉදිරිපස යෙදුම (Frontend)",
+    "backendStatus": "පසුපස REST API",
+    "databaseStatus": "PostgreSQL දත්ත සමුදාය",
+    "refresh": "සම්බන්ධතාවය නැවත පරීක්ෂා කරන්න",
+    "checking": "සජීවී සම්බන්ධතාවය පරීක්ෂා කරමින් පවතී...",
+    "connected": "සම්බන්ධයි",
+    "unavailable": "ලබා ගත නොහැක"
+  }
+}

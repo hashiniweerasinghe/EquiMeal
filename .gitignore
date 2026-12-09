@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js & Frontend builds
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/dist/
+frontend/next-env.d.ts
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+
+# Java / Maven / Spring Boot
+backend/target/
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Environment variables & secrets (keep .env.example files tracked)
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+!backend/.env.example
+
+# IDE & Editor files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# Logs & Temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+tmp/
+temp/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini

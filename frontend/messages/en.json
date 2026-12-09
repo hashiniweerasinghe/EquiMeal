@@ -1,0 +1,18 @@
+{
+  "brand": {
+    "name": "EquiMeal",
+    "fullTitle": "EquiMeal – Smart Food Distribution and Nutrition Support Platform",
+    "tagline": "Equal Access. Better Nutrition."
+  },
+  "devStatus": {
+    "banner": "Temporary Development Verification Page — Not the final public homepage",
+    "phaseLabel": "Current Development Phase",
+    "frontendStatus": "Frontend Application",
+    "backendStatus": "Backend REST API",
+    "databaseStatus": "PostgreSQL Database",
+    "refresh": "Re-check Connectivity",
+    "checking": "Checking live backend and database connectivity...",
+    "connected": "Connected",
+    "unavailable": "Unavailable"
+  }
+}
