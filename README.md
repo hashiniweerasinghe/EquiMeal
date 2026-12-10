@@ -4,7 +4,7 @@
 **Target Region:** Sri Lanka (All 25 Districts)  
 **Architecture:** Modular Monolithic Architecture (Next.js App Router + Spring Boot + PostgreSQL)
 
-> **Current Status:** Phase 02 — Project Initialization and Environment Setup (Runnable Development Foundation)
+> **Current Status:** Phase 05 — Public Landing Page & Navigation (Implementation Complete; Pending Manual Acceptance Review)
 
 ---
 
@@ -117,7 +117,9 @@ Runs on **http://localhost:3000** (or `npm run dev` outside restricted PowerShel
 
 | Service | URL | Notes |
 | :--- | :--- | :--- |
-| **Frontend Dev Status Page** | `http://localhost:3000` | Temporary development verification page checking live backend & DB status |
+| **Public Landing Page** | `http://localhost:3000` | Responsive public landing page with pre-launch section anchors & preview dialogs |
+| **Frontend Dev Status Page (Dev Only)** | `http://localhost:3000/dev-status` | Development-only live backend & DB connectivity check (`HTTP 404` in production) |
+| **Design System Showcase (Dev Only)** | `http://localhost:3000/design-system` | Development-only UI/component showcase (`HTTP 404` in production) |
 | **Backend Health API** | `http://localhost:8080/api/v1/health` | Public JSON status (`application`, `tagline`, `phase`, `status`, `database`, `timestamp`) |
 | **Spring Boot Actuator** | `http://localhost:8080/actuator/health` | Reports application + PostgreSQL (`components.db`) health |
 | **Swagger UI (Dev Only)** | `http://localhost:8080/swagger-ui.html` | Interactive OpenAPI 3 docs (disabled in `prod` profile) |

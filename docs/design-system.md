@@ -1,6 +1,6 @@
 # EquiMeal — Official UI/UX Design System
 
-- **Last Updated:** 2026-12-09 (Phase 04.2 — Global UI & Design System Implemented)
+- **Last Updated:** 2026-12-10 (Phase 05.8 — Public Landing Page Implemented & QA Audited)
 - **Design Theme:** Modern Sustainable Green
 - **Brand Personality:** Trustworthy, Sustainable, Professional, Compassionate, Accessible, Innovative
 - **Visual Direction:** Clean modern SaaS clarity paired with warm, human-centered social impact storytelling. No generic AI gradients, no visual clutter, no inconsistent styles.
@@ -117,6 +117,6 @@ Components use `class-variance-authority`, `cn()` (`clsx` + `tailwind-merge`), R
 
 ## 6. Development Showcase & Verification Results
 
-- **Showcase Route:** `http://localhost:3000/design-system` (available only when `process.env.NODE_ENV === "development"` via dynamic Server Component guard; verified returning `HTTP 200` in dev and `HTTP 404` under `next start` production mode).
-- **Automated Checks:** `npm.cmd run format:check`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run test` (`3` test files, `11/11` tests passing), and `npm.cmd run build` (`next build --webpack`) all passed.
-- **Deferred Scope & Limitations:** Public landing page (Phase 05), auth/role dashboards (Stage 02+), domain-specific feature cards, and full Sinhala/Tamil switching (Stage 04) remain deferred. Live Chrome DevTools visual/screenshot checks were skipped because Chrome remote debugging (`DevToolsActivePort`) was unavailable in this environment.
+- **Development Routes:** `http://localhost:3000/design-system` and `http://localhost:3000/dev-status` are protected via dynamic Server Component `process.env.NODE_ENV !== "development"` `notFound()` guards plus `robots: { index: false, follow: false }` metadata (verified returning `HTTP 200` in dev and `HTTP 404` under `next start` production mode).
+- **Automated Checks:** `npm.cmd run format:check`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run test` (`5` test files, `29/29` tests passing), `npm.cmd run build` (`next build --webpack`), and isolated headless Chromium CDP responsive/interaction verification across `320px`–`1920px` (`0px` overflow) all passed.
+- **Deferred Scope & Limitations:** Auth/role dashboards (Stage 02+), transactional flows, and full Sinhala/Tamil switching (Stage 04) remain deferred. Automated browser and keyboard checks succeeded in isolated headless Chromium, while manual Windows Narrator/NVDA screen-reader audio review and `200%` manual browser zoom confirmation remain open before full accessibility sign-off.

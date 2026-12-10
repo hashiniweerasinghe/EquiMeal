@@ -24,6 +24,32 @@ export interface NavItemConfig {
   status: "active" | "preview";
 }
 
+export interface LanguageOptionConfig {
+  code: "en" | "si" | "ta";
+  label: string;
+  shortLabel: string;
+  status: "active" | "preview";
+  stageLabel?: string;
+}
+
+export const LANGUAGE_OPTIONS: LanguageOptionConfig[] = [
+  { code: "en", label: "English", shortLabel: "EN", status: "active" },
+  {
+    code: "si",
+    label: "සිංහල (Sinhala)",
+    shortLabel: "SI",
+    status: "preview",
+    stageLabel: "Stage 04",
+  },
+  {
+    code: "ta",
+    label: "தமிழ் (Tamil)",
+    shortLabel: "TA",
+    status: "preview",
+    stageLabel: "Stage 04",
+  },
+];
+
 export const ROLE_DISPLAY_NAMES: Record<EquiMealRole, string> = {
   DONOR: "Food Donor",
   BENEFICIARY: "Beneficiary",
@@ -33,11 +59,23 @@ export const ROLE_DISPLAY_NAMES: Record<EquiMealRole, string> = {
 };
 
 export const PUBLIC_NAV_ITEMS: NavItemConfig[] = [
-  { id: "home", label: "Home", href: "/", icon: "home", status: "active" },
-  { id: "donations", label: "Donations", icon: "heartHandshake", status: "preview" },
-  { id: "map", label: "Distribution Map", icon: "mapPin", status: "preview" },
-  { id: "nutrition", label: "Nutrition Hub", icon: "apple", status: "preview" },
-  { id: "safety", label: "Food Safety", icon: "shieldCheck", status: "preview" },
+  { id: "home", label: "Home", href: "/#home", icon: "home", status: "active" },
+  { id: "about", label: "About", href: "/#about", icon: "heartHandshake", status: "active" },
+  {
+    id: "how-it-works",
+    label: "How It Works",
+    href: "/#how-it-works",
+    icon: "sparkles",
+    status: "active",
+  },
+  {
+    id: "features",
+    label: "Features",
+    href: "/#features",
+    icon: "layoutDashboard",
+    status: "active",
+  },
+  { id: "nutrition", label: "Nutrition", href: "/#nutrition", icon: "apple", status: "active" },
 ];
 
 export const ROLE_NAVIGATION_CONFIG: Record<EquiMealRole, NavItemConfig[]> = {

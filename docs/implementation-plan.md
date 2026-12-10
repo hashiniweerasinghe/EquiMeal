@@ -42,10 +42,23 @@ Every feature from Phase 02 onward follows this 6-step engineering checklist:
   - Verified `format:check`, `typecheck`, `lint`, `vitest run` (`11/11` passing), and `next build --webpack`.
   - **Phase 04.8 Security Hardening:** Resolved high-severity `zod` vulnerability `GHSA-mrhx-c7xc-m3w5` (`CWE-770`, CVSS `7.5`) by upgrading `zod` from `3.25.76` to `4.6.6` (`^4.6.6`) with `@hookform/resolvers@5.9.2` unchanged; updated `frontend/src/validations/common.ts` (`z.string().trim().pipe(z.email(...))`), added 4 Zod v4 / React Hook Form / bounded-collection regression tests in `frontend/tests/validations/common.test.tsx`, and verified `format:check`, `typecheck`, `lint`, `vitest run` (`15/15` passed), `next build --webpack`, `npm audit` (`0` vulnerabilities), `npm audit --omit=dev` (`0` vulnerabilities), and dev/prod/backend runtime checks.
 
-### Phase 05 — Public Landing Page & Navigation *(Recommended Next Task)*
-- **Deliverables:**
-  - Responsive public layout (Header, Mobile Drawer, Footer), Home page, About Us, How It Works, Food Safety Guidelines, FAQ, Contact Us, 404/Access Denied pages.
-  - Real backend health/public stats integration readiness (no fake hardcoded metrics presented as live data).
+### Phase 05 — Public Landing Page & Navigation *(05.1–05.8 Complete — Manual Screen-Reader / Zoom Acceptance & Commit Pending)*
+- **Aligned Phase 05 Scope:** Unified responsive public landing page at `/` with functional section anchors (`#home`, `#about`, `#how-it-works`, `#features`, `#roles`, `#food-safety`, `#nutrition`, `#get-started`), accessible Stage 02 informational preview dialogs, updated `PublicHeader`/`MobileNav`/`PublicFooter`, and dev-only `/dev-status` migration. Standalone informational pages (`FAQ`, `Contact Us`, `Privacy`, `Terms`, `Food Safety Guidelines`, and dedicated `Access Denied`) are deferred to appropriate subsequent phases.
+- **Phase 05.2 Delivered:**
+  - Migrated `DevStatusView` to server-guarded `frontend/src/app/dev-status/page.tsx` (`HTTP 404` in production) and set static SEO `metadata` + `LandingPage` on `frontend/src/app/page.tsx`.
+  - Extended `navigation.ts`, `PublicHeader`, and `MobileNav` (`Home` active `/#home`, `EN` active + `SI`/`TA` preview dropdown, `Login` & `Get Started` preview triggers, Escape/focus-restoration drawer behavior) and removed the outdated root diagnostic link from `PublicFooter`.
+  - Implemented `StagePreviewModal` / `StagePreviewTriggerButton` and `HeroSection` paired with locally generated WebP imagery (`frontend/public/images/landing/hero-community-sharing.webp`, explicitly labeled illustrative).
+- **Phase 05.3 Delivered:**
+  - Created `landing-content.ts`, `AboutSection` (`#about` — purpose narrative + 3 mission pillars), and `HowItWorksSection` (`#how-it-works` — ordered 5-step planned workflow `01`–`05` reflecting volunteer approval rules and transparent pre-launch scope), enabling `/#about` and `/#how-it-works` links.
+- **Phase 05.4 Delivered:**
+  - Implemented `FeaturesSection` (`#features`) + interactive `FeaturesFilterTabs` (`All Features`, `Core Distribution`, `Nutrition and Intelligent Support`, covering all 10 planned modules including future AI assistance) and `UserRolesSection` (`#roles`) with 4 public roles (`DONOR`, `BENEFICIARY`, `NGO`, `VOLUNTEER`; `ADMIN` excluded), verified onboarding/privacy policies, 4 locally generated Sri Lankan editorial WebP assets (`role-*.webp`), and contextual role CTA preview dialogs.
+- **Phase 05.5 Delivered:**
+  - Implemented `FoodSafetySection` (`#food-safety` — 5 awareness principles, `Ambient`/`Refrigerated`/`Frozen` storage tags, explicit allergen unknown rule, non-guarantee disclaimer, and `food-safety-storage.webp`) and `NutritionSection` (`#nutrition` — 4 Sri Lankan nutrition awareness pillars, 6 planned Stage 04 nutrition capabilities, non-clinical disclaimer, and `nutrition-balanced-meals.webp`).
+- **Phase 05.6 Delivered:**
+  - Implemented `CTASection` (`#get-started` — forest-green framed CTA showcase reusing `Get Started` preview dialog, `/#how-it-works` link, and 3 mission indicators), added `#role-*` card anchors, and redesigned `PublicFooter` across Brand Area, Quick Links, Community (`/#role-*`), Resources (`/#food-safety`, `/#nutrition`, `/#get-started`), upcoming non-interactive notes, and current-year pre-launch attribution.
+- **Phase 05.7 & 05.8 Delivered:**
+  - Hardened accessibility (`MobileNav` Tab/Shift+Tab trap + body scroll lock, `PublicHeader` brand `aria-label`), SEO pre-launch `robots` (`index: false, follow: false` until live deployment domain + `NEXT_PUBLIC_SITE_URL` are configured for production indexing & `summary_large_image` social previews).
+  - Completed full-stack Phase 05.8 QA: `format:check`, `typecheck`, `lint`, `vitest run` (`29/29`), `next build --webpack`, `npm audit` & `npm audit --omit=dev` (`0` vulnerabilities), `.\mvnw.cmd test` (`14/14`), PostgreSQL Flyway `V1`–`V3` checksums + reference seed counts, live dev/prod runtime & isolated Chrome CDP checks across 11 viewports (`0px` overflow, `7/7` WebP assets loaded, `0` console/hydration/network errors). Proposed commit message: `feat(landing): implement complete responsive public landing page` (uncommitted pending user approval). Remaining manual checks: Windows Narrator/NVDA screen-reader walkthrough and `200%` manual browser zoom confirmation.
 
 ---
 

@@ -1,55 +1,114 @@
 import Link from "next/link";
-import { Leaf } from "lucide-react";
+import { Leaf, MapPin } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-container";
+import {
+  FOOTER_COMMUNITY_LINKS,
+  FOOTER_QUICK_LINKS,
+  FOOTER_RESOURCE_LINKS,
+  FOOTER_UPCOMING_RESOURCES,
+} from "@/features/landing/data/landing-content";
+
+const currentYear = new Date().getFullYear();
 
 export function PublicFooter() {
   return (
     <footer className="border-t border-[var(--brand-primary-border)] bg-[var(--brand-primary)] text-white">
-      <PageContainer className="py-10 sm:py-12">
-        <div className="grid gap-8 md:grid-cols-3">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-green)] text-white">
-                <Leaf className="h-4 w-4" aria-hidden="true" />
+      <PageContainer className="py-12 sm:py-14">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="space-y-4 sm:col-span-2 lg:col-span-4">
+            <Link
+              href="/#home"
+              aria-label="EquiMeal — Equal Access. Better Nutrition."
+              className="inline-flex items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary)]"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-green)] text-white">
+                <Leaf className="h-5 w-5" aria-hidden="true" />
               </span>
-              <div>
-                <p className="text-base font-[var(--font-heading)] font-bold">EquiMeal</p>
-                <p className="text-xs text-[var(--green-light)]">Equal Access. Better Nutrition.</p>
-              </div>
-            </div>
+              <span>
+                <span className="block text-lg leading-tight font-[var(--font-heading)] font-bold text-white">
+                  EquiMeal
+                </span>
+                <span className="block text-xs text-[var(--green-light)]">
+                  Equal Access. Better Nutrition.
+                </span>
+              </span>
+            </Link>
+
             <p className="max-w-sm text-sm leading-relaxed text-[var(--green-light)]">
-              Smart Food Distribution and Nutrition Support Platform connecting surplus food donors,
-              beneficiaries, verified NGOs, and volunteers across Sri Lanka.
+              EquiMeal is designed to support responsible food redistribution, equitable food
+              access, and nutrition awareness across Sri Lanka.
+            </p>
+
+            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--brand-accent)]">
+              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Focused on communities across all 25 districts of Sri Lanka</span>
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h3 className="text-sm font-semibold tracking-wide text-white uppercase">Platform</h3>
-            <ul className="space-y-2 text-sm text-[var(--green-light)]">
-              <li>
-                <Link href="/" className="hover:text-white hover:underline">
-                  Development Status
-                </Link>
-              </li>
-              <li className="text-white/75">Public Catalog (Planned in Phase 05)</li>
-              <li className="text-white/75">Distribution Map (Planned in Stage 03)</li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <h3 className="text-sm font-semibold tracking-wide text-white uppercase">
-              Trust &amp; Safety
+          <nav aria-label="Footer quick links" className="space-y-3 lg:col-span-2">
+            <h3 className="text-xs font-semibold tracking-wider text-white uppercase">
+              Quick Links
             </h3>
             <ul className="space-y-2 text-sm text-[var(--green-light)]">
-              <li className="text-white/75">Food Safety Guidelines (Planned)</li>
-              <li className="text-white/75">Privacy &amp; Data Protection (Planned)</li>
-              <li className="text-white/75">Contact &amp; Support Channels (Planned)</li>
+              {FOOTER_QUICK_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-8 items-center rounded transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary)]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
+
+          <nav aria-label="Footer community roles" className="space-y-3 lg:col-span-3">
+            <h3 className="text-xs font-semibold tracking-wider text-white uppercase">Community</h3>
+            <ul className="space-y-2 text-sm text-[var(--green-light)]">
+              {FOOTER_COMMUNITY_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-8 items-center rounded transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary)]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Footer resources" className="space-y-3 lg:col-span-3">
+            <h3 className="text-xs font-semibold tracking-wider text-white uppercase">Resources</h3>
+            <ul className="space-y-2 text-sm text-[var(--green-light)]">
+              {FOOTER_RESOURCE_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-8 items-center rounded transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary)]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+              {FOOTER_UPCOMING_RESOURCES.map((item) => (
+                <li key={item} className="flex min-h-8 items-center text-[var(--green-light)]/80">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-        <div className="mt-8 border-t border-white/15 pt-6 text-xs text-[var(--green-light)]">
-          <p>EquiMeal — Sri Lanka Food Distribution and Nutrition Support Platform.</p>
+        <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs leading-relaxed text-[var(--green-light)] sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            &copy; {currentYear} EquiMeal. Smart Food Distribution and Nutrition Support Platform
+            for Sri Lanka.
+          </p>
+          <p className="text-[var(--brand-accent)]">
+            Pre-launch public preview — transactional features roll out in upcoming stages.
+          </p>
         </div>
       </PageContainer>
     </footer>
