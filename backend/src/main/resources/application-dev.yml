@@ -6,6 +6,18 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     show-sql: false
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+          connectiontimeout: 3000
+          timeout: 3000
+          writetimeout: 3000
 
 management:
   endpoint:
@@ -21,3 +33,11 @@ springdoc:
 app:
   security:
     expose-swagger: true
+    jwt:
+      allow-ephemeral-dev-key: true
+    session:
+      cookie-secure: false
+    csrf:
+      cookie-secure: false
+  email:
+    provider: ${EMAIL_PROVIDER:smtp}

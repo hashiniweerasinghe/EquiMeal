@@ -90,6 +90,52 @@ export interface PublicRoleItem {
   };
 }
 
+export interface HeroSlideItem {
+  id: string;
+  themeLabel: string;
+  caption: string;
+  src: string;
+  alt: string;
+}
+
+export const HERO_CAROUSEL_SLIDES: HeroSlideItem[] = [
+  {
+    id: "fresh-harvest-sustainability",
+    themeLabel: "Fresh Food & Sustainability",
+    caption: "Wholesome Sri Lankan harvests preserved through responsible community coordination.",
+    src: "/images/landing/hero-fresh-harvest.webp",
+    alt: "Sunlit spread of fresh Sri Lankan tropical fruits, leafy greens, vegetables, red rice, and heirloom grains on a natural wooden table",
+  },
+  {
+    id: "community-food-sharing",
+    themeLabel: "Community Food Sharing",
+    caption: "Preparing surplus food safely for respectful neighborhood distribution.",
+    src: "/images/landing/hero-community-sharing.webp",
+    alt: "Volunteers in a sunlit Sri Lankan kitchen sorting fresh local vegetables, grains, and sealed reusable food containers",
+  },
+  {
+    id: "responsible-food-donation",
+    themeLabel: "Responsible Food Donation",
+    caption: "Connecting hospitality and culinary surplus before edible food becomes waste.",
+    src: "/images/landing/role-donor.webp",
+    alt: "Sri Lankan chef carefully packing fresh surplus prepared meal trays in food-grade sealed containers",
+  },
+  {
+    id: "healthy-nutrition",
+    themeLabel: "Balanced Nutrition",
+    caption: "Supporting dietary variety alongside everyday staple food availability.",
+    src: "/images/landing/nutrition-balanced-meals.webp",
+    alt: "Balanced Sri Lankan meal with red rice, lentils, vibrant cooked greens, vegetables, and fresh fruit",
+  },
+  {
+    id: "community-collaboration",
+    themeLabel: "Community Collaboration",
+    caption: "Empowering verified organizations and volunteers across Sri Lanka.",
+    src: "/images/landing/hero-community-collaboration.webp",
+    alt: "Sri Lankan community volunteers in forest-green aprons organizing fresh produce crates and sealed food boxes together",
+  },
+];
+
 export const MISSION_PILLARS: MissionPillarItem[] = [
   {
     id: "reduce-food-waste",

@@ -25,6 +25,11 @@ backend/target/
 !.env.example
 !frontend/.env.example
 !backend/.env.example
+*.pem
+*.key
+*.p8
+*.p12
+secrets/
 
 # IDE & Editor files
 .idea/

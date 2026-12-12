@@ -33,10 +33,76 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+  health:
+    mail:
+      enabled: false
 
 app:
   name: EquiMeal
   tagline: Equal Access. Better Nutrition.
-  phase: Phase 02 - Project Initialization and Environment Setup
+  phase: Phase 06 - JWT Authentication, Sessions and Email Verification
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  security:
+    expose-swagger: false
+    frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:3000}
+    email-verification-token-ttl-hours: ${AUTH_EMAIL_VERIFICATION_TTL_HOURS:24}
+    password-reset-token-ttl-minutes: ${AUTH_PASSWORD_RESET_TTL_MINUTES:30}
+    jwt:
+      issuer: ${JWT_ISSUER:https://api.equimeal.lk}
+      audience: ${JWT_AUDIENCE:equimeal-api}
+      key-id: ${JWT_KEY_ID:equimeal-rs256-v1}
+      private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+      public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
+      private-key-location: ${JWT_PRIVATE_KEY_LOCATION:}
+      public-key-location: ${JWT_PUBLIC_KEY_LOCATION:}
+      allow-ephemeral-dev-key: false
+      access-token-ttl-seconds: ${JWT_ACCESS_TOKEN_TTL_SECONDS:900}
+      clock-skew-seconds: ${JWT_CLOCK_SKEW_SECONDS:30}
+    session:
+      refresh-token-ttl-seconds: ${AUTH_REFRESH_TOKEN_TTL_SECONDS:604800}
+      absolute-session-lifetime-seconds: ${AUTH_ABSOLUTE_SESSION_LIFETIME_SECONDS:2592000}
+      cookie-name: ${AUTH_REFRESH_COOKIE_NAME:equimeal_rt}
+      cookie-secure: ${AUTH_REFRESH_COOKIE_SECURE:true}
+      cookie-same-site: ${AUTH_REFRESH_COOKIE_SAMESITE:Lax}
+      cookie-path: ${AUTH_REFRESH_COOKIE_PATH:/api/v1/auth}
+    csrf:
+      cookie-name: ${AUTH_CSRF_COOKIE_NAME:XSRF-TOKEN}
+      header-name: ${AUTH_CSRF_HEADER_NAME:X-XSRF-TOKEN}
+      cookie-secure: ${AUTH_CSRF_COOKIE_SECURE:true}
+      cookie-same-site: ${AUTH_CSRF_COOKIE_SAMESITE:Lax}
+    argon2:
+      salt-length: ${AUTH_ARGON2_SALT_LENGTH:16}
+      hash-length: ${AUTH_ARGON2_HASH_LENGTH:32}
+      parallelism: ${AUTH_ARGON2_PARALLELISM:1}
+      memory-kb: ${AUTH_ARGON2_MEMORY_KB:19456}
+      iterations: ${AUTH_ARGON2_ITERATIONS:2}
+      max-concurrent-operations: ${AUTH_ARGON2_MAX_CONCURRENCY:16}
+    rate-limit:
+      enabled: ${AUTH_RATE_LIMIT_ENABLED:true}
+      window-seconds: ${AUTH_REGISTER_RATE_WINDOW_SECONDS:900}
+      max-register-attempts-per-ip: ${AUTH_REGISTER_MAX_PER_IP:10}
+      max-register-attempts-per-email: ${AUTH_REGISTER_MAX_PER_EMAIL:5}
+      max-login-attempts-per-ip: ${AUTH_LOGIN_MAX_PER_IP:20}
+      max-login-attempts-per-email: ${AUTH_LOGIN_MAX_PER_EMAIL:7}
+      max-refresh-attempts-per-ip: ${AUTH_REFRESH_MAX_PER_IP:30}
+      max-verify-attempts-per-ip: ${AUTH_VERIFY_MAX_PER_IP:15}
+      max-resend-attempts-per-ip: ${AUTH_RESEND_MAX_PER_IP:10}
+      resend-cooldown-seconds: ${AUTH_RESEND_COOLDOWN_SECONDS:60}
+      max-resend-per-email-per-hour: ${AUTH_RESEND_MAX_PER_HOUR:3}
+      max-resend-per-email-per-day: ${AUTH_RESEND_MAX_PER_DAY:6}
+      max-forgot-password-attempts-per-ip: ${AUTH_FORGOT_PASSWORD_MAX_PER_IP:10}
+      max-reset-password-attempts-per-ip: ${AUTH_RESET_PASSWORD_MAX_PER_IP:15}
+      forgot-password-cooldown-seconds: ${AUTH_FORGOT_PASSWORD_COOLDOWN_SECONDS:60}
+      max-forgot-password-per-email-per-hour: ${AUTH_FORGOT_PASSWORD_MAX_PER_HOUR:3}
+      max-forgot-password-per-email-per-day: ${AUTH_FORGOT_PASSWORD_MAX_PER_DAY:5}
+      max-tracked-buckets: ${AUTH_RATE_LIMIT_MAX_BUCKETS:10000}
+      trust-proxy-headers: ${AUTH_RATE_LIMIT_TRUST_PROXY_HEADERS:false}
+  email:
+    provider: ${EMAIL_PROVIDER:noop}
+    from-address: ${EMAIL_FROM_ADDRESS:no-reply@equimeal.lk}
+    from-name: ${EMAIL_FROM_NAME:EquiMeal}
+    resend:
+      api-key: ${RESEND_API_KEY:}
+      base-url: ${RESEND_API_BASE_URL:https://api.resend.com}
+      timeout-ms: ${RESEND_API_TIMEOUT_MS:5000}

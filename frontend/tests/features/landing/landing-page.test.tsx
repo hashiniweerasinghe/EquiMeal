@@ -160,41 +160,14 @@ describe("LandingPage (Phase 05.2 Navigation and Hero)", () => {
     expect(findButton).toHaveFocus();
   });
 
-  it("opens Login and Get Started preview dialogs from PublicHeader without fake auth forms", async () => {
-    const user = userEvent.setup();
+  it("links Login and Get Started on PublicHeader directly to authentication routes", () => {
     render(<PublicHeader />);
 
-    const loginButton = screen.getByRole("button", { name: "Login" });
-    await user.click(loginButton);
+    const loginLink = screen.getByRole("link", { name: "Login" });
+    expect(loginLink).toHaveAttribute("href", "/login");
 
-    const loginDialog = screen.getByRole("dialog");
-    expect(
-      within(loginDialog).getByRole("heading", { name: "Sign In Coming Soon" })
-    ).toBeInTheDocument();
-    expect(within(loginDialog).queryByLabelText(/password/i)).not.toBeInTheDocument();
-
-    await user.keyboard("{Escape}");
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-    expect(loginButton).toHaveFocus();
-
-    const getStartedButton = screen.getByRole("button", { name: "Get Started" });
-    await user.click(getStartedButton);
-
-    const onboardingDialog = screen.getByRole("dialog");
-    expect(
-      within(onboardingDialog).getByRole("heading", { name: "Get Started with EquiMeal" })
-    ).toBeInTheDocument();
-    expect(
-      within(onboardingDialog).getByText(/Administrator accounts are provisioned internally/i)
-    ).toBeInTheDocument();
-
-    await user.keyboard("{Escape}");
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-    expect(getStartedButton).toHaveFocus();
+    const getStartedLink = screen.getByRole("link", { name: "Get Started" });
+    expect(getStartedLink).toHaveAttribute("href", "/register");
   });
 
   it("closes MobileNav when selecting enabled section links and restores focus on Escape", async () => {
@@ -288,8 +261,7 @@ describe("LandingPage (Phase 05.2 Navigation and Hero)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders UserRolesSection with 4 public roles, policy requirements, no ADMIN option, and working role CTA dialogs", async () => {
-    const user = userEvent.setup();
+  it("renders UserRolesSection with 4 public roles, policy requirements, no ADMIN option, and role registration links", () => {
     render(<LandingPage />);
 
     const rolesSection = document.getElementById("roles");
@@ -321,26 +293,15 @@ describe("LandingPage (Phase 05.2 Navigation and Hero)", () => {
       )
     ).toBeInTheDocument();
 
-    const roleCtas = [
-      ["Become a Donor", "Become a Food Donor (Planned in Stage 02)"],
-      ["Find Food Support", "Find Food Support (Planned in Stage 02)"],
-      ["Partner With Us", "Partner as an NGO (Planned in Stage 02)"],
-      ["Become a Volunteer", "Become a Volunteer (Planned in Stage 02–03)"],
+    const roleCtaLinks = [
+      ["Become a Donor", "/register?role=DONOR"],
+      ["Find Food Support", "/register?role=BENEFICIARY"],
+      ["Partner With Us", "/register?role=NGO"],
+      ["Become a Volunteer", "/register?role=VOLUNTEER"],
     ] as const;
 
-    for (const [buttonName, dialogHeading] of roleCtas) {
-      const btn = section.getByRole("button", { name: buttonName });
-      await user.click(btn);
-
-      const dialog = screen.getByRole("dialog");
-      expect(within(dialog).getByRole("heading", { name: dialogHeading })).toBeInTheDocument();
-      expect(within(dialog).queryByLabelText(/password|email/i)).not.toBeInTheDocument();
-
-      await user.keyboard("{Escape}");
-      await waitFor(() => {
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-      });
-      expect(btn).toHaveFocus();
+    for (const [linkName, href] of roleCtaLinks) {
+      expect(section.getByRole("link", { name: linkName })).toHaveAttribute("href", href);
     }
   });
 
@@ -429,8 +390,7 @@ describe("LandingPage (Phase 05.2 Navigation and Hero)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("renders CTASection with mission indicators, Explore How It Works anchor, and Get Started preview dialog", async () => {
-    const user = userEvent.setup();
+  it("renders CTASection with mission indicators, Explore How It Works anchor, and Get Started registration link", () => {
     render(<LandingPage />);
 
     const ctaSection = document.getElementById("get-started");
@@ -455,20 +415,8 @@ describe("LandingPage (Phase 05.2 Navigation and Hero)", () => {
     const exploreLink = section.getByRole("link", { name: "Explore How It Works" });
     expect(exploreLink).toHaveAttribute("href", "/#how-it-works");
 
-    const getStartedButton = section.getByRole("button", { name: "Get Started" });
-    await user.click(getStartedButton);
-
-    const dialog = screen.getByRole("dialog");
-    expect(
-      within(dialog).getByRole("heading", { name: "Get Started with EquiMeal" })
-    ).toBeInTheDocument();
-    expect(within(dialog).queryByLabelText(/password|email/i)).not.toBeInTheDocument();
-
-    await user.keyboard("{Escape}");
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-    expect(getStartedButton).toHaveFocus();
+    const getStartedLink = section.getByRole("link", { name: "Get Started" });
+    expect(getStartedLink).toHaveAttribute("href", "/register");
   });
 
   it("renders redesigned PublicFooter, valid internal anchors, unique section IDs, and single landmark layout", () => {
@@ -557,12 +505,12 @@ describe("LandingPage (Phase 05.2 Navigation and Hero)", () => {
 
     const mobileDialog = screen.getByRole("dialog", { name: "Mobile navigation" });
     const closeBtn = within(mobileDialog).getByRole("button", { name: "Close navigation menu" });
-    const getStartedBtn = within(mobileDialog).getByRole("button", { name: "Get Started" });
+    const getStartedLink = within(mobileDialog).getByRole("link", { name: "Get Started" });
 
     expect(closeBtn).toHaveFocus();
 
     await user.keyboard("{Shift>}{Tab}{/Shift}");
-    expect(getStartedBtn).toHaveFocus();
+    expect(getStartedLink).toHaveFocus();
 
     await user.keyboard("{Tab}");
     expect(closeBtn).toHaveFocus();

@@ -56,7 +56,7 @@ EquiMeal covers **15 functional feature modules** delivered across **5 stages**.
 
 | Category | Requirement |
 | :--- | :--- |
-| **Security** | OWASP Top 10 alignment; BCrypt/Argon2 password hashing; short-lived JWT + rotating refresh tokens; strict backend RBAC + ownership checks; auth rate limiting; Jakarta Validation + Zod; parameterized JPA queries; secure Cloudinary uploads (type/size checks); CORS allowlist; HTTPS in production; audit logging; Sri Lanka PDPA-conscious PII & beneficiary location masking. |
+| **Security** | OWASP Top 10 alignment; Argon2id password hashing; short-lived JWT + rotating refresh tokens; strict backend RBAC + ownership checks; auth rate limiting; Jakarta Validation + Zod; parameterized JPA queries; secure Cloudinary uploads (type/size checks); CORS allowlist; HTTPS in production; audit logging; Sri Lanka PDPA-conscious PII & beneficiary location masking. |
 | **Performance** | Indexed PostgreSQL foreign keys and search/filter columns; server-side pagination on all list endpoints; N+1 query prevention (`JOIN FETCH` / entity graphs); response caching where safe (e.g., nutrition reference lookups). |
 | **Accessibility** | WCAG 2.2 AA target: semantic HTML, keyboard navigation, visible focus rings, ARIA labels, color contrast verification (`#172B23` on `#F8FAF7`, dark text on `#86EFAC` / `#F59E0B`), and Sinhala/Tamil font support. |
 | **Reliability & Integrity** | ACID transactions around food reservation/allocation (`@Transactional` + optimistic locking `@Version` or `SELECT FOR UPDATE`) to strictly prevent double-allocation; Flyway versioned migrations; automated expiry scheduler. |

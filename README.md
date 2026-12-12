@@ -4,7 +4,7 @@
 **Target Region:** Sri Lanka (All 25 Districts)  
 **Architecture:** Modular Monolithic Architecture (Next.js App Router + Spring Boot + PostgreSQL)
 
-> **Current Status:** Phase 05 — Public Landing Page & Navigation (Implementation Complete; Pending Manual Acceptance Review)
+> **Current Status:** Phase 06.10 Complete — Authentication, RBAC, Admin Governance & Premium Frontend Visual Redesign Verified
 
 ---
 
@@ -97,6 +97,12 @@ docker compose ps
 ```
 PostgreSQL listens on `127.0.0.1:5432` with database `equimeal_db` and persistent volume `equimeal_postgres_data`.
 
+Optional local email capture (Mailpit on `127.0.0.1:1025` SMTP and `http://localhost:8025` web UI):
+```powershell
+docker compose --profile dev-mail up -d
+docker compose --profile dev-mail down
+```
+
 ### 6.2 Start the Backend (Spring Boot)
 ```powershell
 cd backend
@@ -115,12 +121,14 @@ Runs on **http://localhost:3000** (or `npm run dev` outside restricted PowerShel
 
 ## 7. Health & Verification Endpoints
 
-| Service | URL | Notes |
+| **Service** | **URL** | **Notes** |
 | :--- | :--- | :--- |
-| **Public Landing Page** | `http://localhost:3000` | Responsive public landing page with pre-launch section anchors & preview dialogs |
+| **Public Landing Page** | `http://localhost:3000` | Responsive public landing page linking `Login` (`/login`), `Get Started` (`/register`), and role CTAs |
+| **Auth Pages** | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Full-stack auth UI with Argon2id/RS256 JWT, Mailpit dev capture, and `#token=` fragment scrubbing |
+| **Protected Role Workspaces** | `/dashboard`, `/dashboard/{donor,beneficiary,ngo,volunteer,admin}` | Memory-token guarded workspaces with NGO/Volunteer `PendingApprovalView` gate |
 | **Frontend Dev Status Page (Dev Only)** | `http://localhost:3000/dev-status` | Development-only live backend & DB connectivity check (`HTTP 404` in production) |
 | **Design System Showcase (Dev Only)** | `http://localhost:3000/design-system` | Development-only UI/component showcase (`HTTP 404` in production) |
-| **Backend Health API** | `http://localhost:8080/api/v1/health` | Public JSON status (`application`, `tagline`, `phase`, `status`, `database`, `timestamp`) |
+| **Backend Health & Reference** | `http://localhost:8080/api/v1/health`, `/districts` | Public health check (`UP`) and 25 Sri Lankan districts lookup |
 | **Spring Boot Actuator** | `http://localhost:8080/actuator/health` | Reports application + PostgreSQL (`components.db`) health |
 | **Swagger UI (Dev Only)** | `http://localhost:8080/swagger-ui.html` | Interactive OpenAPI 3 docs (disabled in `prod` profile) |
 

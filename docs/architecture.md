@@ -35,7 +35,7 @@ flowchart LR
 - **State & Data Fetching:**
   - **Server State:** TanStack Query for API caching, pagination, optimistic/invalidated mutations, and loading/error states.
   - **Forms & Validation:** React Hook Form + Zod schemas mirroring backend Jakarta Bean Validation constraints.
-  - **Auth Session Handling:** In-memory access token + secure HTTP-only cookie refresh strategy (or controlled refresh endpoint), Axios/Fetch client with single-flight token refresh interceptor and clean logout on revocation.
+  - **Auth Session Handling:** Memory-only RS256 JWT access token + `HttpOnly; SameSite=Lax` rotating refresh cookie (`Path=/api/v1/auth`), CSRF bootstrap (`X-XSRF-TOKEN`), Fetch client (`apiRequest`) with single-flight refresh retry, `Web Locks` cross-tab refresh serialization, `BroadcastChannel` multi-tab logout sync, and clean cache/state clearing on revocation.
 - **Feature-Based Organization:** `src/features/<domain>/` groups domain components, hooks, types, schemas, and API services without leaking backend shapes directly into UI components.
 
 ---
@@ -68,7 +68,7 @@ Every business module follows strict layering:
 - **Error Envelope:** Consistent structure `{ timestamp, status, error, code, message, path, fieldErrors }`.
 
 ### 4.2 Authentication & Refresh Token Rotation
-1. **Login:** Validates BCrypt password hash, issues short-lived **JWT Access Token** (e.g., 15 min) + cryptographically random opaque **Refresh Token** (e.g., 7 days, stored as SHA-256 hash in `refresh_tokens` table, delivered in `HttpOnly; Secure; SameSite=Lax` cookie).
+1. **Login:** Validates Argon2id password hash, issues short-lived **RS256 JWT Access Token** (15 min default) + cryptographically random opaque **Refresh Token** (7 days default, 30-day absolute session cap, stored as SHA-256 hash in `refresh_tokens` table, delivered in `HttpOnly; SameSite=Lax` cookie with `Secure` in production).
 2. **Rotation & Reuse Detection:** Every `/api/v1/auth/refresh` call revokes the presented refresh token and issues a new pair. If a previously revoked refresh token is replayed, the entire token family for that session/user is revoked immediately.
 3. **Logout:** Revokes the active refresh token record and clears the cookie.
 4. **Rate Limiting:** Bucket4j / sliding-window rate limiter on `/api/v1/auth/login`, `/register`, `/forgot-password`, and `/chatbot`.

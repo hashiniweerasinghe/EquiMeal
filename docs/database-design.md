@@ -38,7 +38,7 @@
 ### 2.2 `V3__create_users_auth_and_profiles.sql` (7 Tables)
 | Table | Purpose | Key Constraints & Ownership |
 | :--- | :--- | :--- |
-| `users` | Core auth identity, BCrypt hash, role, account status, email verification, locale, `@Version`. | `UNIQUE(email)`, `uq_users_email_lower` (`LOWER(email)`), `CHECK(role)`, `CHECK(status)`, `CHECK(preferred_locale IN ('en','si','ta'))`, `CHECK(updated_at >= created_at)`. |
+| `users` | Core auth identity, Argon2id hash, role, account status, email verification, locale, `@Version`. | `UNIQUE(email)`, `uq_users_email_lower` (`LOWER(email)`), `CHECK(role)`, `CHECK(status)`, `CHECK(preferred_locale IN ('en','si','ta'))`, `CHECK(updated_at >= created_at)`. |
 | `refresh_tokens` | SHA-256 hashed rotating refresh tokens with family reuse detection. | `FK user_id -> users(id) ON DELETE CASCADE`, `UNIQUE(token_hash)`, `CHECK(expires_at > created_at)`, `FK replaced_by_token_id`. |
 | `user_security_tokens` | SHA-256 hashed single-use email verification and password reset tokens. | `FK user_id -> users(id) ON DELETE CASCADE`, `UNIQUE(token_hash)`, `CHECK(token_type IN ('EMAIL_VERIFICATION','PASSWORD_RESET'))`, `CHECK(expires_at > created_at)`. |
 | `user_profiles` | Shared 1:1 user contact and district profile. | Shared `PK/FK user_id -> users(id) ON DELETE RESTRICT`, `FK district_id -> districts(id) ON DELETE RESTRICT`. |
@@ -146,11 +146,12 @@ erDiagram
 
 ---
 
-## 4. Future Planned Tables (Deferred: 16 Tables)
+## 4. Phase 06.2 Extension & Future Planned Tables (11 Implemented + 15 Future = 26 Total)
 
-- **Stage 02 (`V4` Donations & Safety, `V5` Requests — 6 tables):** `food_donations`, `donation_images`, `donation_allergens`, `food_safety_incidents`, `food_requests`, `request_allergens`.
-- **Stage 03 (`V6` Smart Distribution & Notifications — 7 tables):** `volunteer_profiles`, `volunteer_service_districts`, `food_matches` (with partial unique active-match index), `deliveries`, `delivery_status_history`, `notifications`, `notification_preferences`.
-- **Stage 04 (`V7` Nutrition, Feedback & Settings — 3 tables):** `nutrition_profiles`, `feedback_ratings`, `platform_settings`.
+- **Implemented (`V4` Volunteer Approval Foundation — 1 table):** `volunteer_profiles` (`user_id` shared PK referencing `users(id) ON DELETE RESTRICT`, `verification_status` defaulting to `PENDING`, `verified_by`, `verified_at`, `rejection_reason`, timestamps).
+- **Stage 02 (`V5` Donations & Safety, `V6` Requests — 6 tables):** `food_donations`, `donation_images`, `donation_allergens`, `food_safety_incidents`, `food_requests`, `request_allergens`.
+- **Stage 03 (`V7` Smart Distribution Extensions & Notifications — 6 tables + `volunteer_profiles` feature columns):** `volunteer_service_districts`, `food_matches` (with partial unique active-match index), `deliveries`, `delivery_status_history`, `notifications`, `notification_preferences` (plus future extension columns on `volunteer_profiles`).
+- **Stage 04 (`V8` Nutrition, Feedback & Settings — 3 tables):** `nutrition_profiles`, `feedback_ratings`, `platform_settings`.
 
 ---
 

@@ -14,6 +14,8 @@ const badgeVariants = cva(
         neutral: "bg-[var(--surface-muted)] text-[var(--text-secondary)]",
         accent: "bg-[var(--brand-accent)] text-[var(--brand-primary)]",
         amber: "bg-[var(--brand-secondary)] text-[var(--text-primary)]",
+        amberSoft:
+          "border border-[var(--amber-border)] bg-[var(--amber-light)] text-[var(--amber-foreground)]",
         outline: "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]",
       },
     },

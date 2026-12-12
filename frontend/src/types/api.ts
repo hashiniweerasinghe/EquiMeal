@@ -16,3 +16,10 @@ export interface HealthResponse {
   database: string;
   timestamp: string;
 }
+
+export interface DistrictResponse {
+  id: number;
+  code: string;
+  nameEn: string;
+  province: string;
+}

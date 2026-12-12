@@ -21,3 +21,13 @@ springdoc:
 app:
   security:
     expose-swagger: false
+    jwt:
+      allow-ephemeral-dev-key: false
+    session:
+      cookie-secure: true
+    csrf:
+      cookie-secure: true
+    rate-limit:
+      enabled: true
+  email:
+    provider: ${EMAIL_PROVIDER:resend}

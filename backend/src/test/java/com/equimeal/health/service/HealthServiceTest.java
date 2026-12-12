@@ -26,12 +26,12 @@ class HealthServiceTest {
 
     @BeforeEach
     void setUp() {
-        AppProperties properties = new AppProperties(
+        AppProperties properties = AppProperties.of(
                 "EquiMeal",
                 "Equal Access. Better Nutrition.",
                 "Phase 02",
                 new AppProperties.Cors(List.of("http://localhost:3000")),
-                new AppProperties.Security(true)
+                AppProperties.Security.withExposeSwagger(true)
         );
         healthService = new HealthService(properties, dataSource);
     }

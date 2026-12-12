@@ -12,17 +12,25 @@ const currentYear = new Date().getFullYear();
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-[var(--brand-primary-border)] bg-[var(--brand-primary)] text-white">
+    <footer className="relative overflow-hidden border-t border-[var(--brand-primary-border)] bg-[#0f3d21] text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#16A34A] via-[#F59E0B] to-[#86EFAC]"
+      />
       <PageContainer className="py-12 sm:py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 sm:col-span-2 lg:col-span-4">
             <Link
               href="/#home"
               aria-label="EquiMeal — Equal Access. Better Nutrition."
-              className="inline-flex items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary)]"
+              className="inline-flex items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-[#FDE68A] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary)]"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-green)] text-white">
+              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#16A34A] to-[#14532D] text-white ring-1 ring-[#86EFAC]/40">
                 <Leaf className="h-5 w-5" aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#F59E0B] ring-2 ring-[#0f3d21]"
+                />
               </span>
               <span>
                 <span className="block text-lg leading-tight font-[var(--font-heading)] font-bold text-white">

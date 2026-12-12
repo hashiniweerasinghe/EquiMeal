@@ -19,6 +19,15 @@ services:
       retries: 10
       start_period: 10s
 
+  mailpit:
+    image: axllent/mailpit:v1.24.1
+    container_name: equimeal-mailpit
+    profiles: ["dev-mail"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
 volumes:
   equimeal_postgres_data:
     name: equimeal_postgres_data

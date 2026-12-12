@@ -53,6 +53,12 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest
 @Testcontainers
+@org.springframework.test.context.TestPropertySource(properties = {
+        "app.security.jwt.allow-ephemeral-dev-key=true",
+        "app.security.session.cookie-secure=false",
+        "app.security.csrf.cookie-secure=false",
+        "app.email.provider=noop"
+})
 class DatabaseFoundationIntegrationTest {
 
     @Container
@@ -99,16 +105,18 @@ class DatabaseFoundationIntegrationTest {
     private PlatformTransactionManager transactionManager;
 
     @Test
-    void flywayMigratesV1ToV3CleanlyAndPreservesV1Checksum() {
+    void flywayMigratesV1ToV4CleanlyAndPreservesV1Checksum() {
         flyway.validate();
 
         MigrationInfo[] applied = flyway.info().applied();
-        assertThat(applied).hasSize(3);
+        assertThat(applied).hasSize(4);
         assertThat(applied[0].getVersion().getVersion()).isEqualTo("1");
         assertThat(applied[0].getScript()).isEqualTo("V1__init_baseline.sql");
         assertThat(applied[0].getChecksum()).isEqualTo(-1172130750);
         assertThat(applied[1].getVersion().getVersion()).isEqualTo("2");
         assertThat(applied[2].getVersion().getVersion()).isEqualTo("3");
+        assertThat(applied[3].getVersion().getVersion()).isEqualTo("4");
+        assertThat(applied[3].getScript()).isEqualTo("V4__create_volunteer_profiles.sql");
     }
 
     @Test

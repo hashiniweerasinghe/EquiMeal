@@ -10,6 +10,8 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-[var(--button-primary)] text-white hover:bg-[var(--button-hover)]",
+        brandGradient:
+          "bg-[image:var(--gradient-forest)] text-white shadow-[var(--shadow-sm)] hover:brightness-105 active:brightness-95",
         outline:
           "border border-[var(--control-border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]",
         secondary:

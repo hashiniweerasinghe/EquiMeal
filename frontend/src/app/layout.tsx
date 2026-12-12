@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/feedback/toaster";
+import { AuthProvider } from "@/components/providers/auth-provider";
 import { QueryProvider } from "@/lib/query-provider";
 import "@/styles/globals.css";
 
@@ -55,8 +56,10 @@ export default function RootLayout({
           Skip to main content
         </a>
         <QueryProvider>
-          {children}
-          <Toaster />
+          <AuthProvider>
+            {children}
+            <Toaster />
+          </AuthProvider>
         </QueryProvider>
       </body>
     </html>

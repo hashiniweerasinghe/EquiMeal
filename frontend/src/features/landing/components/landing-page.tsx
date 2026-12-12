@@ -12,7 +12,7 @@ import { UserRolesSection } from "@/features/landing/components/user-roles-secti
 export function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--background)] text-[var(--text-primary)]">
-      <PublicHeader />
+      <PublicHeader transparentOverHero />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <HeroSection />
         <AboutSection />

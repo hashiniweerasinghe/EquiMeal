@@ -16,6 +16,7 @@ export interface DashboardShellProps {
   breadcrumbs: BreadcrumbItem[];
   userName?: string;
   userFallback?: string;
+  headerActions?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }
@@ -26,6 +27,7 @@ export function DashboardShell({
   breadcrumbs,
   userName = "Preview User",
   userFallback = "EM",
+  headerActions,
   children,
   className,
 }: DashboardShellProps) {
@@ -65,7 +67,8 @@ export function DashboardShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {headerActions}
             <Badge variant="success">{ROLE_DISPLAY_NAMES[role]}</Badge>
             <Avatar alt={userName} fallback={userFallback} size="sm" />
           </div>
